@@ -2076,6 +2076,8 @@ class PostcardMainWindow(Adw.ApplicationWindow):
         self.reader_subject.set_label(conversation.subject)
         self._clear_thread()
 
+        # The global preference applies to every message; a message the user
+        # asked to show images for is always allowed, below.
         should_load_remote_images = self._settings.get_boolean("load-remote-images")
         # A conversation never spans folders, so one lookup covers the thread.
         account, folder = self._origin(conversation.latest) or (None, None)
@@ -2097,9 +2099,18 @@ class PostcardMainWindow(Adw.ApplicationWindow):
                 on_load=self._load_body,
                 on_save_attachment=self._save_attachment,
                 on_open_attachment=self._open_attachment,
+                on_images_allowed=partial(self._remember_images_allowed, account),
                 on_rendered=self._on_newest_rendered if is_newest else None,
                 is_expanded=is_newest,
-                should_load_remote_images=should_load_remote_images,
+                should_load_remote_images=(
+                    should_load_remote_images
+                    or (
+                        account is not None
+                        and self._db.is_message_images_allowed(
+                            account.id, mail.message_id
+                        )
+                    )
+                ),
                 is_12_hour_clock=self._is_12_hour_clock,
                 delivered_to=delivered_to,
                 avatars=self._avatars,
@@ -2115,6 +2126,14 @@ class PostcardMainWindow(Adw.ApplicationWindow):
         self._set_reply_forward_enabled(True)
         # The newest body may only just have arrived over the network.
         self._update_unsubscribe_action()
+
+    # "Show Images" is a choice about one message, not about every mailbox:
+    # recording it means a reopened message never asks again, while the global
+    # preference stays as the user left it for everyone else.
+    def _remember_images_allowed(self, account: Account | None, mail: Email) -> None:
+        if account is None:
+            return
+        self._db.set_message_images_allowed(account.id, mail.message_id)
 
     # Fetch one message's raw bytes for a MessageView: serve the cached copy if
     # we have it, else pull it over IMAP on a worker thread. (Marking read is

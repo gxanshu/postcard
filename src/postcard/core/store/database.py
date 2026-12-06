@@ -180,6 +180,20 @@ class Database:
                 name TEXT NOT NULL DEFAULT ''
             );
 
+            -- Messages whose remote images the user asked to see. Keyed by
+            -- Message-ID rather than by row: the same mail is stored once per
+            -- folder (an IMAP INBOX and Gmail's All Mail, say), and one click
+            -- on "Show Images" covers all of them. Scoped to the account
+            -- because a Message-ID is sender-controlled and public (mailing
+            -- list archives publish them), so across accounts it would let a
+            -- stranger's mail inherit consent by reusing one.
+            CREATE TABLE IF NOT EXISTS allowed_images (
+                account_id INTEGER NOT NULL REFERENCES accounts(id)
+                    ON DELETE CASCADE,
+                message_id TEXT NOT NULL,
+                PRIMARY KEY (account_id, message_id)
+            );
+
             -- Full-text search index over the searchable columns. It mirrors
             -- the emails table (content='emails'), so triggers keep it in sync.
             CREATE VIRTUAL TABLE IF NOT EXISTS emails_fts USING fts5(
@@ -618,6 +632,31 @@ class Database:
             (raw, str(message_id).strip(), email_id),
         )
         self._conn.commit()
+
+    def set_message_images_allowed(self, account_id: int, message_id: str) -> None:
+        """Remember that the user asked for this message's remote images.
+
+        A message with no Message-ID has nothing to key the choice on, so the
+        view still shows its images but the next open asks again.
+        """
+        if not message_id:
+            return
+        self._conn.execute(
+            """INSERT OR IGNORE INTO allowed_images (account_id, message_id)
+            VALUES (?, ?)""",
+            (account_id, message_id),
+        )
+        self._conn.commit()
+
+    def is_message_images_allowed(self, account_id: int, message_id: str) -> bool:
+        if not message_id:
+            return False
+        row = self._conn.execute(
+            """SELECT 1 FROM allowed_images
+            WHERE account_id = ? AND message_id = ?""",
+            (account_id, message_id),
+        ).fetchone()
+        return row is not None
 
     def save_email(
         self,

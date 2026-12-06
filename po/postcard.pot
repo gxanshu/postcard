@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: postcard\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-18 09:24+0530\n"
+"POT-Creation-Date: 2026-12-06 20:43+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -101,47 +101,47 @@ msgid ""
 "closed has been shown. It is only shown once."
 msgstr ""
 
-#: data/in.gxanshu.postcard.gschema.xml:42
-msgid "Sync interval in minutes"
-msgstr ""
-
-#: data/in.gxanshu.postcard.gschema.xml:43
-msgid "How often to check for new mail. Set to 0 to check manually only."
-msgstr ""
-
-#: data/in.gxanshu.postcard.gschema.xml:47
+#: data/in.gxanshu.postcard.gschema.xml:41
 msgid "Append a signature"
 msgstr ""
 
-#: data/in.gxanshu.postcard.gschema.xml:48
+#: data/in.gxanshu.postcard.gschema.xml:42
 msgid "Add a signature to the bottom of outgoing messages."
 msgstr ""
 
-#: data/in.gxanshu.postcard.gschema.xml:52
+#: data/in.gxanshu.postcard.gschema.xml:46
 msgid "Signature text"
 msgstr ""
 
-#: data/in.gxanshu.postcard.gschema.xml:53
+#: data/in.gxanshu.postcard.gschema.xml:47
 msgid "The signature appended to outgoing messages."
 msgstr ""
 
-#: data/in.gxanshu.postcard.gschema.xml:57
+#: data/in.gxanshu.postcard.gschema.xml:51
+msgid "Signature is HTML"
+msgstr ""
+
+#: data/in.gxanshu.postcard.gschema.xml:52
+msgid "Insert the signature text as HTML markup instead of plain text."
+msgstr ""
+
+#: data/in.gxanshu.postcard.gschema.xml:56
 msgid "Main window width"
 msgstr ""
 
-#: data/in.gxanshu.postcard.gschema.xml:61
+#: data/in.gxanshu.postcard.gschema.xml:60
 msgid "Main window height"
 msgstr ""
 
-#: data/in.gxanshu.postcard.gschema.xml:65
+#: data/in.gxanshu.postcard.gschema.xml:64
 msgid "Main window maximized"
 msgstr ""
 
-#: data/in.gxanshu.postcard.gschema.xml:70
+#: data/in.gxanshu.postcard.gschema.xml:69
 msgid "Folder sidebar width"
 msgstr ""
 
-#: data/in.gxanshu.postcard.gschema.xml:75
+#: data/in.gxanshu.postcard.gschema.xml:74
 msgid "Conversation list width"
 msgstr ""
 
@@ -220,155 +220,173 @@ msgstr ""
 msgid "Start in the background without showing a window"
 msgstr ""
 
-#: src/postcard/application.py:153
+#: src/postcard/application.py:139
 msgid "translator-credits"
 msgstr ""
 
-#: src/postcard/composer_window.py:345
+#: src/postcard/composer_window.py:533
 msgid "Hide Cc and Bcc fields"
 msgstr ""
 
-#: src/postcard/composer_window.py:345
+#: src/postcard/composer_window.py:533
 msgid "Show Cc and Bcc fields"
 msgstr ""
 
-#: src/postcard/composer_window.py:440 src/ui/composer-window.blp:200
+#: src/postcard/composer_window.py:702 src/ui/composer-window.blp:224
 msgid "Insert Link"
 msgstr ""
 
-#: src/postcard/composer_window.py:441 src/postcard/window.py:2151
-#: src/ui/account-dialog.blp:17 src/ui/composer-window.blp:18
+#: src/postcard/composer_window.py:703 src/postcard/window.py:2415
+#: src/ui/account-dialog.blp:17 src/ui/composer-window.blp:17
 msgid "Cancel"
 msgstr ""
 
-#: src/postcard/composer_window.py:442
+#: src/postcard/composer_window.py:704
 msgid "Insert"
 msgstr ""
 
-#: src/postcard/composer_window.py:485
+#: src/postcard/composer_window.py:752
 msgid "(no recipient)"
 msgstr ""
 
-#: src/postcard/composer_window.py:528
+#: src/postcard/composer_window.py:801
 msgid "Remove Attachment"
 msgstr ""
 
-#: src/postcard/composer_window.py:647 src/postcard/window.py:880
-#: src/postcard/window.py:1305 src/postcard/window.py:2028
-#: src/postcard/window.py:2391
+#: src/postcard/composer_window.py:926 src/postcard/window.py:937
+#: src/postcard/window.py:1372 src/postcard/window.py:2266
+#: src/postcard/window.py:2664
 msgid "Could not sign in to this account."
 msgstr ""
 
-#: src/postcard/composer_window.py:691
+#: src/postcard/composer_window.py:969
 #, python-brace-format
 msgid "Couldn't send: {msg}. Saved to Outbox."
 msgstr ""
 
-#: src/postcard/core/net/errors.py:29
+#: src/postcard/core/net/errors.py:30
 #, python-brace-format
 msgid "Couldn't establish a secure connection to {host}."
 msgstr ""
 
-#: src/postcard/core/net/errors.py:34
+#: src/postcard/core/net/errors.py:35
 #, python-brace-format
 msgid "Can't find {host}. Check the server address or your connection."
 msgstr ""
 
-#: src/postcard/core/net/errors.py:37
+#: src/postcard/core/net/errors.py:38
 #, python-brace-format
 msgid "{host} refused the connection. Check the port."
 msgstr ""
 
-#: src/postcard/core/net/errors.py:41
+#: src/postcard/core/net/errors.py:42
 #, python-brace-format
 msgid "Connecting to {host} timed out."
 msgstr ""
 
-#: src/postcard/core/net/errors.py:45
+#: src/postcard/core/net/errors.py:46
+msgid "This folder changed on the server. Refresh and try again."
+msgstr ""
+
+#: src/postcard/core/net/errors.py:50
 msgid "Sign-in failed. Check the account password."
 msgstr ""
 
-#: src/postcard/core/net/errors.py:48
+#: src/postcard/core/net/errors.py:53
 msgid "Couldn't reach the mail server. Check your connection."
 msgstr ""
 
-#: src/postcard/mail_sync.py:605
+#: src/postcard/core/net/errors.py:68
+msgid ""
+"Microsoft rejected the sign-in. Sign in again under Online Accounts in "
+"Settings."
+msgstr ""
+
+#: src/postcard/core/net/errors.py:73
+msgid ""
+"Microsoft refused access to this mailbox. Your organization may need to "
+"allow GNOME Online Accounts to read mail."
+msgstr ""
+
+#: src/postcard/core/net/errors.py:77
+msgid "Microsoft is busy right now. Try again in a moment."
+msgstr ""
+
+#: src/postcard/folders_dialog.py:43
+msgid ""
+"Hidden folders stay synced. Hiding a folder also hides the folders inside it."
+msgstr ""
+
+#: src/postcard/folders_dialog.py:59
+msgid "Always shown"
+msgstr ""
+
+#: src/postcard/mail_sync.py:1022
 #, python-brace-format
 msgid "Today {time}"
 msgstr ""
 
-#: src/postcard/mail_sync.py:607
+#: src/postcard/mail_sync.py:1024
 msgid "Yesterday"
 msgstr ""
 
-#: src/postcard/message_view.py:102
+#: src/postcard/message_view.py:138
 #, python-brace-format
 msgid "to {address}"
 msgstr ""
 
-#: src/postcard/message_view.py:198
+#: src/postcard/message_view.py:239
 msgid "Loading…"
 msgstr ""
 
-#: src/postcard/message_view.py:214
+#: src/postcard/message_view.py:255
 msgid "Couldn't load this message."
 msgstr ""
 
-#: src/postcard/message_view.py:243 src/ui/composer-window.blp:49
+#: src/postcard/message_view.py:285 src/ui/composer-window.blp:52
 msgid "From"
 msgstr ""
 
-#: src/postcard/message_view.py:244 src/ui/composer-window.blp:53
+#: src/postcard/message_view.py:286 src/ui/composer-window.blp:56
 msgid "To"
 msgstr ""
 
-#: src/postcard/message_view.py:245 src/ui/composer-window.blp:90
+#: src/postcard/message_view.py:287 src/ui/composer-window.blp:93
 msgid "Cc"
 msgstr ""
 
-#: src/postcard/message_view.py:246 src/ui/composer-window.blp:96
+#: src/postcard/message_view.py:288 src/ui/composer-window.blp:99
 msgid "Bcc"
 msgstr ""
 
-#: src/postcard/message_view.py:247
+#: src/postcard/message_view.py:289
 msgid "Date"
 msgstr ""
 
-#: src/postcard/message_view.py:262
+#: src/postcard/message_view.py:304
 msgid "Details"
 msgstr ""
 
-#: src/postcard/message_view.py:274
-msgid "You're subscribed to this mailing list."
-msgstr ""
-
-#: src/postcard/message_view.py:275 src/postcard/window.py:2152
-msgid "Unsubscribe"
-msgstr ""
-
-#: src/postcard/message_view.py:294
+#: src/postcard/message_view.py:317
 msgid "Remote images are blocked to protect your privacy."
 msgstr ""
 
-#: src/postcard/message_view.py:295
+#: src/postcard/message_view.py:318
 msgid "Show Images"
 msgstr ""
 
-#: src/postcard/message_view.py:379 src/ui/composer-window.blp:132
-msgid "Attachments"
+#: src/postcard/message_view.py:484
+#, python-format
+msgid "Open %s"
 msgstr ""
 
-#: src/postcard/message_view.py:392
-msgid "Open with the default app"
-msgstr ""
-
-#: src/postcard/message_view.py:400
+#: src/postcard/message_view.py:491
 msgid "Save Attachment"
 msgstr ""
 
 #: src/postcard/online_accounts_dialog.py:63
 #, python-brace-format
-msgid "{provider} accounts don't allow IMAP mail access"
+msgid "{provider} accounts don't offer mail Postcard can read"
 msgstr ""
 
 #: src/postcard/online_accounts_dialog.py:69
@@ -383,128 +401,113 @@ msgstr ""
 msgid "Add"
 msgstr ""
 
-#: src/postcard/online_accounts_dialog.py:123
+#: src/postcard/online_accounts_dialog.py:124
 msgid "Could not open Settings."
 msgstr ""
 
-#: src/postcard/preferences_dialog.py:15
-msgid "Manually"
-msgstr ""
-
-#: src/postcard/preferences_dialog.py:16
-msgid "Every 5 minutes"
-msgstr ""
-
-#: src/postcard/preferences_dialog.py:17
-msgid "Every 15 minutes"
-msgstr ""
-
-#: src/postcard/preferences_dialog.py:18
-msgid "Every 30 minutes"
-msgstr ""
-
-#: src/postcard/preferences_dialog.py:19
-msgid "Every hour"
-msgstr ""
-
-#: src/postcard/preferences_dialog.py:135
+#: src/postcard/preferences_dialog.py:99
 msgid "Postcard checks for new mail after you log in."
 msgstr ""
 
-#: src/postcard/preferences_dialog.py:173
-#: src/postcard/preferences_dialog.py:203
+#: src/postcard/preferences_dialog.py:137
+#: src/postcard/preferences_dialog.py:167
 msgid "Could not change whether Postcard starts at login."
 msgstr ""
 
-#: src/postcard/tray.py:113
+#: src/postcard/tray.py:110
 msgid "Open Postcard"
 msgstr ""
 
-#: src/postcard/tray.py:114
+#: src/postcard/tray.py:111
 msgid "Compose"
 msgstr ""
 
-#: src/postcard/tray.py:115 src/ui/main-window.blp:127
+#: src/postcard/tray.py:112 src/ui/main-window.blp:127
 msgid "Refresh Inbox"
 msgstr ""
 
-#: src/postcard/tray.py:116
+#: src/postcard/tray.py:113
 msgid "Quit"
 msgstr ""
 
-#: src/postcard/window.py:89
+#: src/postcard/window.py:105
 #, python-brace-format
 msgid "Archived"
 msgid_plural "Archived {n} conversations"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/postcard/window.py:91
+#: src/postcard/window.py:107
 #, python-brace-format
 msgid "Unarchived"
 msgid_plural "Unarchived {n} conversations"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/postcard/window.py:92
+#: src/postcard/window.py:108
 #, python-brace-format
 msgid "Deleted"
 msgid_plural "Deleted {n} conversations"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/postcard/window.py:301
+#: src/postcard/window.py:322
 msgid "All Inboxes"
 msgstr ""
 
-#: src/postcard/window.py:888
+#: src/postcard/window.py:945
 #, python-brace-format
 msgid "Action failed: {msg}"
 msgstr ""
 
-#: src/postcard/window.py:964 src/postcard/window.py:1916
+#: src/postcard/window.py:1025 src/postcard/window.py:2149
 #: src/ui/main-window.blp:225
 msgid "Mark Read"
 msgstr ""
 
-#: src/postcard/window.py:966 src/postcard/window.py:1919
+#: src/postcard/window.py:1027 src/postcard/window.py:2152
 msgid "Mark Unread"
 msgstr ""
 
-#: src/postcard/window.py:968 src/postcard/window.py:1923
+#: src/postcard/window.py:1029 src/postcard/window.py:2156
 msgid "Unstar"
 msgstr ""
 
-#: src/postcard/window.py:968 src/postcard/window.py:1926
+#: src/postcard/window.py:1029 src/postcard/window.py:2159
 #: src/ui/main-window.blp:232
 msgid "Star"
 msgstr ""
 
-#: src/postcard/window.py:975 src/ui/main-window.blp:260
+#: src/postcard/window.py:1036 src/ui/main-window.blp:266
 msgid "Delete"
 msgstr ""
 
-#: src/postcard/window.py:979
+#: src/postcard/window.py:1040
 msgid "Move to"
 msgstr ""
 
-#: src/postcard/window.py:999
+#: src/postcard/window.py:1045 src/postcard/window.py:2416
+#: src/ui/main-window.blp:245
+msgid "Unsubscribe"
+msgstr ""
+
+#: src/postcard/window.py:1064
 msgid "Unarchive"
 msgstr ""
 
-#: src/postcard/window.py:1000 src/ui/main-window.blp:249
-#: src/ui/main-window.blp:254
+#: src/postcard/window.py:1065 src/ui/main-window.blp:255
+#: src/ui/main-window.blp:260
 msgid "Archive"
 msgstr ""
 
-#: src/postcard/window.py:1036
+#: src/postcard/window.py:1097
 #, python-brace-format
 msgid "Moved to {name}"
 msgid_plural "Moved {n} conversations to {name}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/postcard/window.py:1063
+#: src/postcard/window.py:1120
 #, python-brace-format
 msgid "No {role} folder for {account}."
 msgstr ""
@@ -512,95 +515,119 @@ msgstr ""
 #. High priority: a normal toast queues behind whatever is on screen (a
 #. "no such folder" warning, say), and its 5s wait is the whole undo
 #. window -- Undo would appear only once the move had already gone out.
-#: src/postcard/window.py:1164
+#: src/postcard/window.py:1217 src/postcard/window.py:1547
+#: src/ui/composer-window.blp:158
 msgid "Undo"
 msgstr ""
 
-#: src/postcard/window.py:1299 src/postcard/window.py:1313
+#: src/postcard/window.py:1366 src/postcard/window.py:1380
 #, python-brace-format
 msgid "Move failed: {msg}"
 msgstr ""
 
+#: src/postcard/window.py:1517
+msgid "Hide Folder"
+msgstr ""
+
+#: src/postcard/window.py:1522
+msgid "Manage Folders"
+msgstr ""
+
+#: src/postcard/window.py:1546
+#, python-brace-format
+msgid "{folder} hidden"
+msgstr ""
+
 #. No UID and no cached copy: nothing to fetch until the next sync.
-#: src/postcard/window.py:1993
+#: src/postcard/window.py:2228
 msgid "This message hasn't finished syncing yet."
 msgstr ""
 
-#: src/postcard/window.py:1998
+#: src/postcard/window.py:2233
 msgid "This message's mailbox is no longer available."
 msgstr ""
 
-#: src/postcard/window.py:2086
+#: src/postcard/window.py:2321
+#, python-brace-format
+msgid "Couldn't save {name}."
+msgstr ""
+
+#: src/postcard/window.py:2334
 #, python-brace-format
 msgid "Couldn't save {name}: {msg}"
 msgstr ""
 
-#: src/postcard/window.py:2092
+#: src/postcard/window.py:2340
 #, python-brace-format
 msgid "Saved {name}."
 msgstr ""
 
-#: src/postcard/window.py:2107 src/postcard/window.py:2128
+#: src/postcard/window.py:2355 src/postcard/window.py:2376
 #, python-brace-format
 msgid "Couldn't open {name}."
 msgstr ""
 
-#: src/postcard/window.py:2146
+#: src/postcard/window.py:2410
 msgid "Unsubscribe from this list?"
 msgstr ""
 
-#: src/postcard/window.py:2147
+#: src/postcard/window.py:2411
 #, python-brace-format
 msgid "A request will be sent to {destination}."
 msgstr ""
 
-#: src/postcard/window.py:2191
+#: src/postcard/window.py:2453
 msgid "Couldn't unsubscribe. The list didn't accept the request."
 msgstr ""
 
-#: src/postcard/window.py:2194
+#: src/postcard/window.py:2455
 msgid "Unsubscribed. It can take a few days to take effect."
 msgstr ""
 
-#: src/postcard/window.py:2304
+#: src/postcard/window.py:2557
 #, python-brace-format
 msgid "Sent {n} queued message(s)."
 msgstr ""
 
-#: src/postcard/window.py:2315
+#: src/postcard/window.py:2568
 #, python-brace-format
 msgid "Couldn't send a queued message. {reason}"
 msgid_plural "Couldn't send {n} queued messages. {reason}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/postcard/window.py:2551
+#: src/postcard/window.py:2860
 #, python-brace-format
 msgid "{n} new message"
 msgid_plural "{n} new messages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/postcard/window.py:2576
+#: src/postcard/window.py:2878
 #, python-brace-format
 msgid "{n} new messages"
 msgstr ""
 
+#: src/postcard/window.py:2934
+#, python-brace-format
+msgid "{account}: {reason}"
+msgstr ""
+
 #. Auth failures aren't worth a Retry button (same password); everything
 #. else is a transient connection problem the user can retry.
-#: src/postcard/window.py:2599
+#: src/postcard/window.py:2942
 msgid "Retry"
 msgstr ""
 
-#: src/postcard/window.py:2608
+#: src/postcard/window.py:2951
 msgid "You're offline. Postcard will reconnect when your connection returns."
 msgstr ""
 
-#: src/postcard/window.py:2645
+#: src/postcard/window.py:2989
 msgid "Postcard is running in the background"
 msgstr ""
 
-#: src/postcard/window.py:2646
+#: src/postcard/window.py:2990
 msgid "It will keep checking for new mail. Quit to stop."
 msgstr ""
 
@@ -671,44 +698,57 @@ msgstr ""
 msgid "New Message"
 msgstr ""
 
-#: src/ui/composer-window.blp:23
+#: src/ui/composer-window.blp:30
 msgid "Send"
 msgstr ""
 
-#: src/ui/composer-window.blp:108
+#: src/ui/composer-window.blp:111
 msgid "Subject"
 msgstr ""
 
-#: src/ui/composer-window.blp:113
+#: src/ui/composer-window.blp:116
 msgid "Separate multiple addresses with commas"
 msgstr ""
 
-#: src/ui/composer-window.blp:154
+#: src/ui/composer-window.blp:135
+msgid "Attachments"
+msgstr ""
+
+#: src/ui/composer-window.blp:167
+msgid "Redo"
+msgstr ""
+
+#: src/ui/composer-window.blp:178
 msgid "Bold"
 msgstr ""
 
-#: src/ui/composer-window.blp:161
+#: src/ui/composer-window.blp:185
 msgid "Italic"
 msgstr ""
 
-#: src/ui/composer-window.blp:168
+#: src/ui/composer-window.blp:192
 msgid "Underline"
 msgstr ""
 
-#: src/ui/composer-window.blp:175
+#: src/ui/composer-window.blp:199
 msgid "Strikethrough"
 msgstr ""
 
-#: src/ui/composer-window.blp:184
+#: src/ui/composer-window.blp:208
 msgid "Bulleted List"
 msgstr ""
 
-#: src/ui/composer-window.blp:191
+#: src/ui/composer-window.blp:215
 msgid "Numbered List"
 msgstr ""
 
-#: src/ui/composer-window.blp:207
+#: src/ui/composer-window.blp:232
 msgid "Add Attachment"
+msgstr ""
+
+#: src/ui/folders-dialog.blp:5 src/ui/folders-dialog.blp:14
+#: src/ui/main-window.blp:60
+msgid "Folders"
 msgstr ""
 
 #: src/ui/main-window.blp:29
@@ -721,10 +761,6 @@ msgstr ""
 
 #: src/ui/main-window.blp:43
 msgid "Use Online Accounts"
-msgstr ""
-
-#: src/ui/main-window.blp:60
-msgid "Folders"
 msgstr ""
 
 #: src/ui/main-window.blp:68
@@ -787,43 +823,47 @@ msgstr ""
 msgid "Move to Folder"
 msgstr ""
 
-#: src/ui/main-window.blp:270
+#: src/ui/main-window.blp:276
 msgid "Select a Conversation"
 msgstr ""
 
-#: src/ui/main-window.blp:271
+#: src/ui/main-window.blp:277
 msgid "Pick a message from the list to read it here."
 msgstr ""
 
-#: src/ui/main-window.blp:278
+#: src/ui/main-window.blp:284
 msgid "Loading Message…"
 msgstr ""
 
-#: src/ui/main-window.blp:350
+#: src/ui/main-window.blp:356
 msgid "_Add Account"
 msgstr ""
 
-#: src/ui/main-window.blp:354
+#: src/ui/main-window.blp:360
 msgid "_Online Accounts"
 msgstr ""
 
-#: src/ui/main-window.blp:358
+#: src/ui/main-window.blp:364
 msgid "_Manage Accounts"
 msgstr ""
 
-#: src/ui/main-window.blp:365
+#: src/ui/main-window.blp:371
+msgid "Manage _Folders"
+msgstr ""
+
+#: src/ui/main-window.blp:378
 msgid "_Preferences"
 msgstr ""
 
-#: src/ui/main-window.blp:369
+#: src/ui/main-window.blp:382
 msgid "_Keyboard Shortcuts"
 msgstr ""
 
-#: src/ui/main-window.blp:373
+#: src/ui/main-window.blp:386
 msgid "_About Postcard"
 msgstr ""
 
-#: src/ui/main-window.blp:380
+#: src/ui/main-window.blp:393
 msgid "_Quit"
 msgstr ""
 
@@ -908,24 +948,24 @@ msgstr ""
 msgid "Start hidden when you log in and keep checking for mail"
 msgstr ""
 
-#: src/ui/preferences-dialog.blp:42
-msgid "Check for Mail"
-msgstr ""
-
 #: src/ui/preferences-dialog.blp:43
-msgid "How often to look for new mail"
-msgstr ""
-
-#: src/ui/preferences-dialog.blp:48
 msgid "Signature"
 msgstr ""
 
-#: src/ui/preferences-dialog.blp:51
+#: src/ui/preferences-dialog.blp:46
 msgid "Append Signature"
 msgstr ""
 
-#: src/ui/preferences-dialog.blp:52
+#: src/ui/preferences-dialog.blp:47
 msgid "Add a signature to messages you send"
+msgstr ""
+
+#: src/ui/preferences-dialog.blp:51
+msgid "HTML Signature"
+msgstr ""
+
+#: src/ui/preferences-dialog.blp:52
+msgid "Use the text below as HTML markup, as-is"
 msgstr ""
 
 #: src/ui/shortcuts-dialog.blp:8
@@ -1000,4 +1040,43 @@ msgstr ""
 #: src/ui/shortcuts-dialog.blp:76
 msgctxt "shortcut window"
 msgid "Delete"
+msgstr ""
+
+#: src/ui/shortcuts-dialog.blp:82
+msgid "Composer"
+msgstr ""
+
+#: src/ui/shortcuts-dialog.blp:84
+msgctxt "shortcut window"
+msgid "Send"
+msgstr ""
+
+#: src/ui/shortcuts-dialog.blp:89
+msgctxt "shortcut window"
+msgid "Undo"
+msgstr ""
+
+#: src/ui/shortcuts-dialog.blp:94
+msgctxt "shortcut window"
+msgid "Redo"
+msgstr ""
+
+#: src/ui/shortcuts-dialog.blp:99
+msgctxt "shortcut window"
+msgid "Bold"
+msgstr ""
+
+#: src/ui/shortcuts-dialog.blp:104
+msgctxt "shortcut window"
+msgid "Italic"
+msgstr ""
+
+#: src/ui/shortcuts-dialog.blp:109
+msgctxt "shortcut window"
+msgid "Underline"
+msgstr ""
+
+#: src/ui/shortcuts-dialog.blp:114
+msgctxt "shortcut window"
+msgid "Insert Link"
 msgstr ""

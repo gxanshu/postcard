@@ -92,6 +92,21 @@ one. `close_sessions()` drops connections — on account removal, on going offli
 after a failure a caller swallowed rather than raising (see `move_messages`), since the
 pool can only discard what it sees fail. SMTP stays per-operation. New inbox mail is pushed, not polled: `mail_sync.watch_inboxes` keeps one `_InboxWatcher` thread per account holding its *own* IMAP connection in IDLE on the inbox (IDLE blocks the connection it runs on, so it can't be the pooled one), calling back on every arrival and on each reconnect. Graph and servers without IDLE are polled every minute instead. The window reconciles watchers from `_reload_folders` while online, `close_sessions()` stops them, and a fixed 15-minute `_sync_all` is the safety net for other folders and flag changes.
 
+### Message bodies are sized to their content
+
+A message's `WebKit.WebView` is exactly as tall as its HTML, so the reader pane is the
+only scroller (`_BodyView` in `message_view.py`). That height can't be asked for, only
+measured with JS once a load finishes, which makes two things load-bearing:
+
+- **The first load is driven by allocation.** `_show_html` appends the view unloaded and
+  the first `size_allocate` reports the width to lay out at. Loading earlier — at width
+  0 — cost a second, debounced load a frame later, which reset the body to 1px: the
+  flash when opening or switching messages.
+- **Only a body that has never been measured is collapsed to 1px.** That is what lets a
+  body sized to the viewport (`min-height: 100vh`) shrink; any later reload (theme
+  change, Show Images, resize) keeps the current height, so re-measuring never blanks
+  the message while the new document loads.
+
 ### No account is a real state
 
 `_load_mail_view` is skipped entirely when the database has no accounts, so everything it assigns — `_account`, the conversation store, the folder tree — does not exist yet, while background callbacks (the sync timer, `network-changed`, notification actions, accelerators) can still fire. Read that state through a guard clause, never directly. Four separate crashes have come from forgetting this; if you add a method that touches per-account state, check it against a window built on an empty database.

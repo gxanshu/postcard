@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: postcard\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 21:10+0100\n"
+"POT-Creation-Date: 2026-12-06 21:17+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -312,22 +312,21 @@ msgstr ""
 msgid "Microsoft is busy right now. Try again in a moment."
 msgstr ""
 
-#: src/postcard/folders_dialog.py:48
+#: src/postcard/folders_dialog.py:49
 msgid ""
 "Hidden folders stay synced. Hiding a folder also hides the folders inside it."
 msgstr ""
 
-#. Always in the sidebar, whatever a stored flag says.
-#: src/postcard/folders_dialog.py:77
-msgid "Always shown"
+#: src/postcard/folders_dialog.py:81
+msgid "Cannot be hidden"
 msgstr ""
 
-#: src/postcard/mail_sync.py:1048
+#: src/postcard/mail_sync.py:1063
 #, python-brace-format
 msgid "Today {time}"
 msgstr ""
 
-#: src/postcard/mail_sync.py:1050
+#: src/postcard/mail_sync.py:1065
 msgid "Yesterday"
 msgstr ""
 

@@ -1,3 +1,4 @@
+import locale
 from collections.abc import Callable
 from gettext import gettext as _
 
@@ -55,14 +56,18 @@ class PostcardFoldersDialog(Adw.Dialog):
                 group.add(self._build_row(folder, by_id))
             self.page.add(group)
 
-    # The sidebar's order, flattened: role folders first and then by path, with
-    # a nested folder sorting next to the root of its branch so the tree stays
-    # readable as a list.
-    def _order_key(self, folder: Folder, by_id: dict[int, Folder]) -> tuple[int, str]:
+    # The sidebar's order, flattened: role folders first, then a branch by its
+    # root's path, with the root itself ahead of its children so the subtree
+    # stays together as a list. strxfrm so accents order as the sidebar does.
+    def _order_key(
+        self, folder: Folder, by_id: dict[int, Folder]
+    ) -> tuple[int, str, int, str]:
         root = mail_sync.folder_root(folder, by_id)
         return (
             mail_sync.sidebar_key(root)[0],
-            mail_sync.folder_path(folder, by_id).casefold(),
+            locale.strxfrm(mail_sync.folder_path(root, by_id).casefold()),
+            mail_sync.folder_depth(folder, by_id),
+            locale.strxfrm(mail_sync.folder_path(folder, by_id).casefold()),
         )
 
     def _build_row(self, folder: Folder, by_id: dict[int, Folder]) -> Adw.SwitchRow:
@@ -73,12 +78,17 @@ class PostcardFoldersDialog(Adw.Dialog):
         if can_hide:
             row.set_sensitive(self._is_shown_by_parent(folder, by_id))
         else:
-            # Always in the sidebar, whatever a stored flag says.
-            row.set_subtitle(_("Always shown"))
+            row.set_subtitle(_("Cannot be hidden"))
             row.set_sensitive(False)
         # Set before connecting: a switch built in its final position must not
-        # read as a click.
-        row.set_active(not folder.is_hidden if can_hide else True)
+        # read as a click. A folder that can't be hidden shows where the
+        # sidebar actually puts it -- its own flag is ignored, its parent's is
+        # not.
+        row.set_active(
+            not folder.is_hidden
+            if can_hide
+            else self._is_shown_by_parent(folder, by_id)
+        )
         row.connect("notify::active", self._on_row_active, folder)
 
         icon = Gtk.Image.new_from_icon_name(folder.icon_name)

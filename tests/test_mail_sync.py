@@ -1072,6 +1072,16 @@ def test_a_flagged_inbox_or_outbox_stays_in_the_sidebar():
     ]
 
 
+def test_a_non_hideable_folder_under_a_hidden_parent_stays_hidden():
+    # It has no row to hang from, so it must not be counted as visible.
+    folders = [
+        named_folder(1, "Archive", is_hidden=True),
+        named_folder(2, "Archive/INBOX", parent_id=1),
+    ]
+
+    assert mail_sync.visible_folders(folders) == []
+
+
 def test_visible_folders_takes_a_generator():
     # The iterable is walked more than once; a generator must not come back
     # empty.
@@ -1110,6 +1120,17 @@ def test_folder_root_walks_to_the_top_of_the_branch():
 
     assert mail_sync.folder_root(folders[1], folders) is folders[1]
     assert mail_sync.folder_root(folders[3], folders) is folders[1]
+
+
+def test_folder_depth_counts_the_folders_above():
+    folders = {
+        1: named_folder(1, "Archive"),
+        2: named_folder(2, "Archive/2024", parent_id=1),
+        3: named_folder(3, "Archive/2024/Q1", parent_id=2),
+    }
+
+    assert mail_sync.folder_depth(folders[1], folders) == 0
+    assert mail_sync.folder_depth(folders[3], folders) == 2
 
 
 def test_graph_mailboxes_keep_the_order_they_came_in():

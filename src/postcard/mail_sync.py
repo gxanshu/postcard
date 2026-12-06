@@ -818,6 +818,13 @@ def is_hidden_with_parents(folder: Folder, by_id: Mapping[int, Folder]) -> bool:
     return False
 
 
+def _has_hidden_ancestor(folder: Folder, by_id: Mapping[int, Folder]) -> bool:
+    """Whether one of this folder's parents is hidden, ignoring its own flag."""
+    parent_id = folder.parent_id
+    parent = by_id.get(parent_id) if parent_id is not None else None
+    return parent is not None and is_hidden_with_parents(parent, by_id)
+
+
 def visible_folders(folders: Iterable[Folder]) -> list[Folder]:
     """The folders to put in the sidebar, in the order they were given.
 
@@ -832,9 +839,12 @@ def visible_folders(folders: Iterable[Folder]) -> list[Folder]:
     return [
         folder
         for folder in folders
-        # The Inbox and the Outbox are never hidden, even if a flag says so:
-        # a folder that can't be shown again must not be able to disappear.
-        if not can_hide_folder(folder) or not is_hidden_with_parents(folder, by_id)
+        # The Inbox and the Outbox ignore their own flag -- a folder that can't
+        # be shown again must not be able to disappear. A hidden parent still
+        # takes them with it, or they would be counted as visible yet have no
+        # branch to hang from.
+        if (not can_hide_folder(folder) and not _has_hidden_ancestor(folder, by_id))
+        or not is_hidden_with_parents(folder, by_id)
     ]
 
 
@@ -870,6 +880,11 @@ def folder_root(folder: Folder, by_id: Mapping[int, Folder]) -> Folder:
     """
     chain = _ancestor_chain(folder, by_id)
     return chain[-1] if chain else folder
+
+
+def folder_depth(folder: Folder, by_id: Mapping[int, Folder]) -> int:
+    """How many folders sit above this one."""
+    return len(_ancestor_chain(folder, by_id))
 
 
 def is_outgoing(folder: Folder) -> bool:

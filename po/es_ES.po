@@ -1,0 +1,1104 @@
+# Spanish (Spain) translation for Postcard.
+# This file is distributed under the same license as the Postcard package.
+# Miguel Ángel Nieto <correo@miguelangelnieto.net>, 2026.
+# https://miguelangelnieto.net
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: postcard\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-06 17:23+0100\n"
+"PO-Revision-Date: 2026-12-06 17:32+0100\n"
+"Last-Translator: Miguel Ángel Nieto <correo@miguelangelnieto.net>\n"
+"Language-Team: Spanish (Spain)\n"
+"Language: es_ES\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: data/in.gxanshu.postcard.desktop.in:2
+#: data/in.gxanshu.postcard.metainfo.xml.in:7 src/ui/main-window.blp:5
+#: src/ui/main-window.blp:104
+msgid "Postcard"
+msgstr "Postcard"
+
+#: data/in.gxanshu.postcard.desktop.in:3
+msgid "Mail Client"
+msgstr "Cliente de correo"
+
+#: data/in.gxanshu.postcard.desktop.in:4
+msgid "Read and send your email"
+msgstr "Lea y envíe su correo electrónico"
+
+#: data/in.gxanshu.postcard.desktop.in:10
+msgid "GTK;Email;E-mail;Mail;IMAP;SMTP;Inbox;"
+msgstr "GTK;Correo;Correo electrónico;Email;IMAP;SMTP;Bandeja de entrada;"
+
+#: data/in.gxanshu.postcard.gschema.xml:6
+msgid "Notify about new mail"
+msgstr "Avisar de correo nuevo"
+
+#: data/in.gxanshu.postcard.gschema.xml:7
+msgid "Show a desktop notification when new mail arrives."
+msgstr "Mostrar una notificación de escritorio cuando llegue correo nuevo."
+
+#: data/in.gxanshu.postcard.gschema.xml:11
+msgid "Load remote images"
+msgstr "Cargar imágenes remotas"
+
+#: data/in.gxanshu.postcard.gschema.xml:12
+msgid "Load remote images in messages by default instead of asking."
+msgstr "Cargar por omisión las imágenes remotas de los mensajes sin preguntar."
+
+#: data/in.gxanshu.postcard.gschema.xml:16
+msgid "Load sender avatars"
+msgstr "Cargar avatares de remitentes"
+
+#: data/in.gxanshu.postcard.gschema.xml:17
+msgid ""
+"Fetch sender pictures from Gravatar, falling back to the sender's website "
+"icon. This tells those services who emails you."
+msgstr ""
+"Obtener de Gravatar la imagen del remitente o, si no está disponible, usar "
+"el icono de su web. Esto revela a esos servicios quién le escribe."
+
+#: data/in.gxanshu.postcard.gschema.xml:21
+msgid "Show account names in the sidebar"
+msgstr "Mostrar nombres de cuenta en la barra lateral"
+
+#: data/in.gxanshu.postcard.gschema.xml:22
+msgid ""
+"Show each account's display name in the folder sidebar instead of its email "
+"address."
+msgstr ""
+"Mostrar el nombre visible de cada cuenta en la barra lateral de carpetas en "
+"lugar de su dirección de correo electrónico."
+
+#: data/in.gxanshu.postcard.gschema.xml:26
+msgid "Keep running in the background"
+msgstr "Seguir funcionando en segundo plano"
+
+#: data/in.gxanshu.postcard.gschema.xml:27
+msgid "Keep checking for new mail after the window is closed."
+msgstr "Seguir comprobando si hay correo nuevo después de cerrar la ventana."
+
+#: data/in.gxanshu.postcard.gschema.xml:31
+msgid "Start Postcard at login"
+msgstr "Ejecutar Postcard al iniciar sesión"
+
+#: data/in.gxanshu.postcard.gschema.xml:32
+msgid ""
+"Whether Postcard has been set to start hidden at login. The desktop portal "
+"owns the autostart entry where it has one, otherwise Postcard writes it; "
+"this only records the result."
+msgstr ""
+"Indica si Postcard está configurado para arrancar sin mostrar la ventana al "
+"iniciar sesión. Si el portal del escritorio tiene una entrada de inicio "
+"automático, la gestiona él; si no, la crea Postcard. Este ajuste solo "
+"registra el resultado."
+
+#: data/in.gxanshu.postcard.gschema.xml:36
+msgid "Background notice already shown"
+msgstr "Aviso de funcionamiento en segundo plano ya mostrado"
+
+#: data/in.gxanshu.postcard.gschema.xml:37
+msgid ""
+"Whether the notice about the app still checking for mail after the window is "
+"closed has been shown. It is only shown once."
+msgstr ""
+"Indica si ya se ha avisado de que la aplicación sigue comprobando el correo "
+"después de cerrar la ventana. El aviso solo se muestra una vez."
+
+#: data/in.gxanshu.postcard.gschema.xml:41
+msgid "Append a signature"
+msgstr "Añadir una firma"
+
+#: data/in.gxanshu.postcard.gschema.xml:42
+msgid "Add a signature to the bottom of outgoing messages."
+msgstr "Añadir una firma al final de los mensajes salientes."
+
+#: data/in.gxanshu.postcard.gschema.xml:46
+msgid "Signature text"
+msgstr "Texto de la firma"
+
+#: data/in.gxanshu.postcard.gschema.xml:47
+msgid "The signature appended to outgoing messages."
+msgstr "Firma que se añade a los mensajes salientes."
+
+#: data/in.gxanshu.postcard.gschema.xml:51
+msgid "Signature is HTML"
+msgstr "Firma en HTML"
+
+#: data/in.gxanshu.postcard.gschema.xml:52
+msgid "Insert the signature text as HTML markup instead of plain text."
+msgstr "Insertar la firma como marcado HTML en lugar de texto sin formato."
+
+#: data/in.gxanshu.postcard.gschema.xml:56
+msgid "Main window width"
+msgstr "Anchura de la ventana principal"
+
+#: data/in.gxanshu.postcard.gschema.xml:60
+msgid "Main window height"
+msgstr "Altura de la ventana principal"
+
+#: data/in.gxanshu.postcard.gschema.xml:64
+msgid "Main window maximized"
+msgstr "Ventana principal maximizada"
+
+#: data/in.gxanshu.postcard.gschema.xml:69
+msgid "Folder sidebar width"
+msgstr "Anchura de la barra lateral de carpetas"
+
+#: data/in.gxanshu.postcard.gschema.xml:74
+msgid "Conversation list width"
+msgstr "Anchura de la lista de conversaciones"
+
+#: data/in.gxanshu.postcard.metainfo.xml.in:8
+msgid "A modern email client for GNOME"
+msgstr "Un cliente de correo moderno para GNOME"
+
+#: data/in.gxanshu.postcard.metainfo.xml.in:10
+msgid ""
+"Postcard is a fast, modern email client for the GNOME desktop, built with "
+"GTK 4 and libadwaita. It follows the same three-pane layout as Geary — "
+"folders, conversations, and reading pane — with a clean, native feel and "
+"nothing to configure to get started beyond your account details."
+msgstr ""
+"Postcard es un cliente de correo rápido y moderno para GNOME, hecho con GTK "
+"4 y libadwaita. Como Geary, tiene tres paneles —carpetas, conversaciones y "
+"panel de lectura— y una interfaz sencilla e integrada en el escritorio. Para "
+"empezar, solo tiene que configurar su cuenta."
+
+#: data/in.gxanshu.postcard.metainfo.xml.in:16
+msgid "Features include:"
+msgstr "Algunas de sus funciones:"
+
+#: data/in.gxanshu.postcard.metainfo.xml.in:18
+msgid "Multiple IMAP/SMTP accounts, with TLS or STARTTLS"
+msgstr "Varias cuentas IMAP y SMTP compatibles con TLS o STARTTLS"
+
+#: data/in.gxanshu.postcard.metainfo.xml.in:19
+msgid "Conversations grouped into threads, nested folders shown as a tree"
+msgstr ""
+"Mensajes agrupados en conversaciones y carpetas anidadas en forma de árbol"
+
+#: data/in.gxanshu.postcard.metainfo.xml.in:20
+msgid "Instant full-text search across your mail"
+msgstr "Búsqueda instantánea en todo el texto de sus mensajes"
+
+#: data/in.gxanshu.postcard.metainfo.xml.in:21
+msgid ""
+"Offline reading from a local cache, and syncing that carries on in the "
+"background"
+msgstr ""
+"Lectura sin conexión desde una caché local y sincronización en segundo plano"
+
+#: data/in.gxanshu.postcard.metainfo.xml.in:23
+msgid ""
+"HTML and plain-text mail, with remote images blocked until you allow them"
+msgstr ""
+"Correo en HTML y texto sin formato, con las imágenes remotas bloqueadas "
+"hasta que permitas cargarlas"
+
+#: data/in.gxanshu.postcard.metainfo.xml.in:24
+msgid ""
+"Rich-text composer with formatting, lists, links, and recipient autocomplete"
+msgstr "Editor con formato, listas, enlaces y autocompletado de destinatarios"
+
+#: data/in.gxanshu.postcard.metainfo.xml.in:25
+msgid ""
+"Optional sender avatars from Gravatar, falling back to the sender's site icon"
+msgstr ""
+"Avatares opcionales de Gravatar o, en su defecto, iconos de la web del "
+"remitente"
+
+#: data/in.gxanshu.postcard.metainfo.xml.in:26
+msgid ""
+"Compose, reply, and forward, with Cc/Bcc, a signature, and a Drafts/Outbox "
+"that never loses a message"
+msgstr ""
+"Redactar, responder y reenviar con CC, CCO y firma, y con borradores y "
+"bandeja de salida para no perder mensajes"
+
+#: data/in.gxanshu.postcard.metainfo.xml.in:28
+msgid "Archive, trash, move, and undo, with desktop notifications for new mail"
+msgstr ""
+"Archivar, enviar a la papelera, mover y deshacer, con avisos de escritorio "
+"al recibir correo nuevo"
+
+#: data/in.gxanshu.postcard.metainfo.xml.in:33
+msgid "Anshu"
+msgstr "Anshu"
+
+#: data/in.gxanshu.postcard.metainfo.xml.in:56
+msgid "The three-pane layout with folders, conversations, and reader"
+msgstr "Vista de tres paneles: carpetas, conversaciones y panel de lectura"
+
+#: src/postcard/accounts_dialog.py:40
+msgid "Remove Account"
+msgstr "Quitar cuenta"
+
+#: src/postcard/application.py:50
+msgid "Start in the background without showing a window"
+msgstr "Iniciar en segundo plano sin mostrar ninguna ventana"
+
+#: src/postcard/application.py:139
+msgid "translator-credits"
+msgstr "Miguel Ángel Nieto <correo@miguelangelnieto.net>"
+
+#: src/postcard/composer_window.py:533
+msgid "Hide Cc and Bcc fields"
+msgstr "Ocultar los campos CC y CCO"
+
+#: src/postcard/composer_window.py:533
+msgid "Show Cc and Bcc fields"
+msgstr "Mostrar los campos CC y CCO"
+
+#: src/postcard/composer_window.py:702 src/ui/composer-window.blp:224
+msgid "Insert Link"
+msgstr "Insertar enlace"
+
+#: src/postcard/composer_window.py:703 src/postcard/window.py:2326
+#: src/ui/account-dialog.blp:17 src/ui/composer-window.blp:17
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: src/postcard/composer_window.py:704
+msgid "Insert"
+msgstr "Insertar"
+
+#: src/postcard/composer_window.py:752
+msgid "(no recipient)"
+msgstr "(sin destinatario)"
+
+#: src/postcard/composer_window.py:801
+msgid "Remove Attachment"
+msgstr "Quitar adjunto"
+
+#: src/postcard/composer_window.py:926 src/postcard/window.py:936
+#: src/postcard/window.py:1369 src/postcard/window.py:2177
+#: src/postcard/window.py:2575
+msgid "Could not sign in to this account."
+msgstr "No se ha podido iniciar sesión en esta cuenta."
+
+#: src/postcard/composer_window.py:969
+#, python-brace-format
+msgid "Couldn't send: {msg}. Saved to Outbox."
+msgstr "No se ha podido enviar: {msg}. Guardado en la bandeja de salida."
+
+#: src/postcard/core/net/errors.py:30
+#, python-brace-format
+msgid "Couldn't establish a secure connection to {host}."
+msgstr "No se ha podido establecer una conexión segura con {host}."
+
+#: src/postcard/core/net/errors.py:35
+#, python-brace-format
+msgid "Can't find {host}. Check the server address or your connection."
+msgstr ""
+"No se encuentra {host}. Compruebe la dirección del servidor o su conexión."
+
+#: src/postcard/core/net/errors.py:38
+#, python-brace-format
+msgid "{host} refused the connection. Check the port."
+msgstr "{host} ha rechazado la conexión. Compruebe el puerto."
+
+#: src/postcard/core/net/errors.py:42
+#, python-brace-format
+msgid "Connecting to {host} timed out."
+msgstr "Se ha agotado el tiempo de espera al conectar con {host}."
+
+#: src/postcard/core/net/errors.py:46
+msgid "This folder changed on the server. Refresh and try again."
+msgstr ""
+"La carpeta ha cambiado en el servidor. Actualice y vuelva a intentarlo."
+
+#: src/postcard/core/net/errors.py:50
+msgid "Sign-in failed. Check the account password."
+msgstr "Error de inicio de sesión. Compruebe la contraseña de la cuenta."
+
+#: src/postcard/core/net/errors.py:53
+msgid "Couldn't reach the mail server. Check your connection."
+msgstr ""
+"No se ha podido conectar con el servidor de correo. Compruebe su conexión."
+
+#: src/postcard/core/net/errors.py:68
+msgid ""
+"Microsoft rejected the sign-in. Sign in again under Online Accounts in "
+"Settings."
+msgstr ""
+"Microsoft ha rechazado el inicio de sesión. Vuelva a iniciar sesión desde "
+"«Cuentas en línea», en «Configuración»."
+
+#: src/postcard/core/net/errors.py:73
+msgid ""
+"Microsoft refused access to this mailbox. Your organization may need to "
+"allow GNOME Online Accounts to read mail."
+msgstr ""
+"Microsoft ha denegado el acceso a este buzón. Puede que su organización "
+"tenga que autorizar a «Cuentas en línea» de GNOME a leer el correo."
+
+#: src/postcard/core/net/errors.py:77
+msgid "Microsoft is busy right now. Try again in a moment."
+msgstr "El servicio de Microsoft está ocupado. Inténtelo en unos instantes."
+
+#: src/postcard/mail_sync.py:965
+#, python-brace-format
+msgid "Today {time}"
+msgstr "Hoy a las {time}"
+
+#: src/postcard/mail_sync.py:967
+msgid "Yesterday"
+msgstr "Ayer"
+
+#: src/postcard/message_view.py:138
+#, python-brace-format
+msgid "to {address}"
+msgstr "Para: {address}"
+
+#: src/postcard/message_view.py:239
+msgid "Loading…"
+msgstr "Cargando…"
+
+#: src/postcard/message_view.py:255
+msgid "Couldn't load this message."
+msgstr "No se ha podido cargar este mensaje."
+
+#: src/postcard/message_view.py:285 src/ui/composer-window.blp:52
+msgid "From"
+msgstr "De"
+
+#: src/postcard/message_view.py:286 src/ui/composer-window.blp:56
+msgid "To"
+msgstr "Para"
+
+#: src/postcard/message_view.py:287 src/ui/composer-window.blp:93
+msgid "Cc"
+msgstr "CC"
+
+#: src/postcard/message_view.py:288 src/ui/composer-window.blp:99
+msgid "Bcc"
+msgstr "CCO"
+
+#: src/postcard/message_view.py:289
+msgid "Date"
+msgstr "Fecha"
+
+#: src/postcard/message_view.py:304
+msgid "Details"
+msgstr "Detalles"
+
+#: src/postcard/message_view.py:317
+msgid "Remote images are blocked to protect your privacy."
+msgstr "Las imágenes remotas están bloqueadas para proteger su privacidad."
+
+#: src/postcard/message_view.py:318
+msgid "Show Images"
+msgstr "Mostrar imágenes"
+
+#: src/postcard/message_view.py:484
+#, python-format
+msgid "Open %s"
+msgstr "Abrir %s"
+
+#: src/postcard/message_view.py:491
+msgid "Save Attachment"
+msgstr "Guardar adjunto"
+
+#: src/postcard/online_accounts_dialog.py:63
+#, python-brace-format
+msgid "{provider} accounts don't offer mail Postcard can read"
+msgstr "Las cuentas de {provider} no ofrecen correo compatible con Postcard"
+
+#: src/postcard/online_accounts_dialog.py:69
+msgid "Use Add Account to set this one up"
+msgstr "Configúrela desde «Añadir cuenta»"
+
+#: src/postcard/online_accounts_dialog.py:72
+msgid "Added"
+msgstr "Añadida"
+
+#: src/postcard/online_accounts_dialog.py:75 src/ui/account-dialog.blp:22
+msgid "Add"
+msgstr "Añadir"
+
+#: src/postcard/online_accounts_dialog.py:124
+msgid "Could not open Settings."
+msgstr "No se ha podido abrir «Configuración»."
+
+#: src/postcard/preferences_dialog.py:99
+msgid "Postcard checks for new mail after you log in."
+msgstr "Postcard comprueba si hay correo nuevo al iniciar sesión."
+
+#: src/postcard/preferences_dialog.py:137
+#: src/postcard/preferences_dialog.py:167
+msgid "Could not change whether Postcard starts at login."
+msgstr "No se ha podido cambiar el ajuste de inicio automático de Postcard."
+
+#: src/postcard/tray.py:110
+msgid "Open Postcard"
+msgstr "Abrir Postcard"
+
+#: src/postcard/tray.py:111
+msgid "Compose"
+msgstr "Redactar"
+
+#: src/postcard/tray.py:112 src/ui/main-window.blp:127
+msgid "Refresh Inbox"
+msgstr "Actualizar la bandeja de entrada"
+
+#: src/postcard/tray.py:113
+msgid "Quit"
+msgstr "Salir"
+
+#: src/postcard/window.py:104
+#, python-brace-format
+msgid "Archived"
+msgid_plural "Archived {n} conversations"
+msgstr[0] "Conversación archivada"
+msgstr[1] "Se han archivado {n} conversaciones"
+
+#: src/postcard/window.py:106
+#, python-brace-format
+msgid "Unarchived"
+msgid_plural "Unarchived {n} conversations"
+msgstr[0] "Conversación desarchivada"
+msgstr[1] "Se han desarchivado {n} conversaciones"
+
+#: src/postcard/window.py:107
+#, python-brace-format
+msgid "Deleted"
+msgid_plural "Deleted {n} conversations"
+msgstr[0] "Conversación eliminada"
+msgstr[1] "Se han eliminado {n} conversaciones"
+
+#: src/postcard/window.py:115
+#, python-brace-format
+msgid "No archive folder for {account}."
+msgstr "No hay carpeta de archivo en {account}."
+
+#: src/postcard/window.py:117
+#, python-brace-format
+msgid "No inbox folder for {account}."
+msgstr "No hay bandeja de entrada en {account}."
+
+#: src/postcard/window.py:118
+#, python-brace-format
+msgid "No trash folder for {account}."
+msgstr "No hay papelera en {account}."
+
+#: src/postcard/window.py:332
+msgid "All Inboxes"
+msgstr "Todas las bandejas de entrada"
+
+#: src/postcard/window.py:944
+#, python-brace-format
+msgid "Action failed: {msg}"
+msgstr "No se ha podido completar la acción: {msg}"
+
+#: src/postcard/window.py:1024 src/postcard/window.py:2060
+#: src/ui/main-window.blp:225
+msgid "Mark Read"
+msgstr "Marcar como leído"
+
+#: src/postcard/window.py:1026 src/postcard/window.py:2063
+msgid "Mark Unread"
+msgstr "Marcar como no leído"
+
+#: src/postcard/window.py:1028 src/postcard/window.py:2067
+msgid "Unstar"
+msgstr "Dejar de destacar"
+
+#: src/postcard/window.py:1028 src/postcard/window.py:2070
+#: src/ui/main-window.blp:232
+msgid "Star"
+msgstr "Destacar"
+
+#: src/postcard/window.py:1035 src/ui/main-window.blp:266
+msgid "Delete"
+msgstr "Eliminar"
+
+#: src/postcard/window.py:1039
+msgid "Move to"
+msgstr "Mover a"
+
+#: src/postcard/window.py:1044 src/postcard/window.py:2327
+#: src/ui/main-window.blp:245
+msgid "Unsubscribe"
+msgstr "Darse de baja"
+
+#: src/postcard/window.py:1063
+msgid "Unarchive"
+msgstr "Desarchivar"
+
+#: src/postcard/window.py:1064 src/ui/main-window.blp:255
+#: src/ui/main-window.blp:260
+msgid "Archive"
+msgstr "Archivar"
+
+#: src/postcard/window.py:1096
+#, python-brace-format
+msgid "Moved to {name}"
+msgid_plural "Moved {n} conversations to {name}"
+msgstr[0] "Se ha movido a «{name}»"
+msgstr[1] "Se han movido {n} conversaciones a «{name}»"
+
+#. High priority: a normal toast queues behind whatever is on screen (a
+#. "no such folder" warning, say), and its 5s wait is the whole undo
+#. window -- Undo would appear only once the move had already gone out.
+#: src/postcard/window.py:1214 src/ui/composer-window.blp:158
+msgid "Undo"
+msgstr "Deshacer"
+
+#: src/postcard/window.py:1363 src/postcard/window.py:1377
+#, python-brace-format
+msgid "Move failed: {msg}"
+msgstr "No se ha podido mover: {msg}"
+
+#. No UID and no cached copy: nothing to fetch until the next sync.
+#: src/postcard/window.py:2139
+msgid "This message hasn't finished syncing yet."
+msgstr "Este mensaje aún no se ha sincronizado por completo."
+
+#: src/postcard/window.py:2144
+msgid "This message's mailbox is no longer available."
+msgstr "El buzón de este mensaje ya no está disponible."
+
+#: src/postcard/window.py:2232
+#, python-brace-format
+msgid "Couldn't save {name}."
+msgstr "No se ha podido guardar «{name}»."
+
+#: src/postcard/window.py:2245
+#, python-brace-format
+msgid "Couldn't save {name}: {msg}"
+msgstr "No se ha podido guardar «{name}»: {msg}"
+
+#: src/postcard/window.py:2251
+#, python-brace-format
+msgid "Saved {name}."
+msgstr "Se ha guardado «{name}»."
+
+#: src/postcard/window.py:2266 src/postcard/window.py:2287
+#, python-brace-format
+msgid "Couldn't open {name}."
+msgstr "No se ha podido abrir «{name}»."
+
+#: src/postcard/window.py:2321
+msgid "Unsubscribe from this list?"
+msgstr "¿Quiere darse de baja de esta lista?"
+
+#: src/postcard/window.py:2322
+#, python-brace-format
+msgid "A request will be sent to {destination}."
+msgstr "Se enviará una solicitud a {destination}."
+
+#: src/postcard/window.py:2364
+msgid "Couldn't unsubscribe. The list didn't accept the request."
+msgstr "No se ha podido tramitar la baja. La lista ha rechazado la solicitud."
+
+#: src/postcard/window.py:2366
+msgid "Unsubscribed. It can take a few days to take effect."
+msgstr "Se ha tramitado la baja. Puede tardar unos días en hacerse efectiva."
+
+#: src/postcard/window.py:2468
+#, python-brace-format
+msgid "Sent {n} queued message(s)."
+msgstr "Mensajes pendientes enviados: {n}."
+
+#: src/postcard/window.py:2479
+#, python-brace-format
+msgid "Couldn't send a queued message. {reason}"
+msgid_plural "Couldn't send {n} queued messages. {reason}"
+msgstr[0] "No se ha podido enviar un mensaje pendiente. {reason}"
+msgstr[1] "No se han podido enviar {n} mensajes pendientes. {reason}"
+
+#: src/postcard/window.py:2771
+#, python-brace-format
+msgid "{n} new message"
+msgid_plural "{n} new messages"
+msgstr[0] "{n} mensaje nuevo"
+msgstr[1] "{n} mensajes nuevos"
+
+#: src/postcard/window.py:2789
+#, python-brace-format
+msgid "{n} new messages"
+msgstr "{n} mensajes nuevos"
+
+#: src/postcard/window.py:2845
+#, python-brace-format
+msgid "{account}: {reason}"
+msgstr "{account}: {reason}"
+
+#. Auth failures aren't worth a Retry button (same password); everything
+#. else is a transient connection problem the user can retry.
+#: src/postcard/window.py:2853
+msgid "Retry"
+msgstr "Reintentar"
+
+#: src/postcard/window.py:2862
+msgid "You're offline. Postcard will reconnect when your connection returns."
+msgstr "No hay conexión. Postcard se reconectará cuando se restablezca."
+
+#: src/postcard/window.py:2900
+msgid "Postcard is running in the background"
+msgstr "Postcard sigue funcionando en segundo plano"
+
+#: src/postcard/window.py:2901
+msgid "It will keep checking for new mail. Quit to stop."
+msgstr ""
+"Seguirá comprobando si hay correo nuevo. Para detenerlo, elija «Salir»."
+
+#: src/ui/account-dialog.blp:5 src/ui/accounts-dialog.blp:31
+#: src/ui/main-window.blp:37
+msgid "Add Account"
+msgstr "Añadir cuenta"
+
+#: src/ui/account-dialog.blp:32
+msgid "Account"
+msgstr "Cuenta"
+
+#: src/ui/account-dialog.blp:33
+msgid ""
+"Most servers sign you in with your email address. Change the username if "
+"yours expects a different one."
+msgstr ""
+"La mayoría de los servidores utilizan su dirección de correo para iniciar "
+"sesión. Cambie el nombre de usuario si su servidor requiere otro."
+
+#: src/ui/account-dialog.blp:36
+msgid "Display Name"
+msgstr "Nombre visible"
+
+#: src/ui/account-dialog.blp:40
+msgid "Email Address"
+msgstr "Dirección de correo"
+
+#: src/ui/account-dialog.blp:45
+msgid "Username"
+msgstr "Nombre de usuario"
+
+#: src/ui/account-dialog.blp:49
+msgid "Password"
+msgstr "Contraseña"
+
+#: src/ui/account-dialog.blp:54
+msgid "Incoming Mail (IMAP)"
+msgstr "Correo entrante (IMAP)"
+
+#: src/ui/account-dialog.blp:57 src/ui/account-dialog.blp:79
+msgid "Server"
+msgstr "Servidor"
+
+#: src/ui/account-dialog.blp:61 src/ui/account-dialog.blp:83
+msgid "Port"
+msgstr "Puerto"
+
+#: src/ui/account-dialog.blp:67 src/ui/account-dialog.blp:89
+msgid "Connection Security"
+msgstr "Seguridad de la conexión"
+
+#: src/ui/account-dialog.blp:76
+msgid "Outgoing Mail (SMTP)"
+msgstr "Correo saliente (SMTP)"
+
+#: src/ui/accounts-dialog.blp:5
+msgid "Accounts"
+msgstr "Cuentas"
+
+#: src/ui/accounts-dialog.blp:16
+msgid "Mail Accounts"
+msgstr "Cuentas de correo"
+
+#: src/ui/accounts-dialog.blp:24
+msgid "Add from Online Accounts"
+msgstr "Añadir desde «Cuentas en línea»"
+
+#: src/ui/composer-window.blp:5 src/ui/main-window.blp:78
+msgid "New Message"
+msgstr "Mensaje nuevo"
+
+#: src/ui/composer-window.blp:30
+msgid "Send"
+msgstr "Enviar"
+
+#: src/ui/composer-window.blp:111
+msgid "Subject"
+msgstr "Asunto"
+
+#: src/ui/composer-window.blp:116
+msgid "Separate multiple addresses with commas"
+msgstr "Separe las direcciones con comas"
+
+#: src/ui/composer-window.blp:135
+msgid "Attachments"
+msgstr "Adjuntos"
+
+#: src/ui/composer-window.blp:167
+msgid "Redo"
+msgstr "Rehacer"
+
+#: src/ui/composer-window.blp:178
+msgid "Bold"
+msgstr "Negrita"
+
+#: src/ui/composer-window.blp:185
+msgid "Italic"
+msgstr "Cursiva"
+
+#: src/ui/composer-window.blp:192
+msgid "Underline"
+msgstr "Subrayado"
+
+#: src/ui/composer-window.blp:199
+msgid "Strikethrough"
+msgstr "Tachado"
+
+#: src/ui/composer-window.blp:208
+msgid "Bulleted List"
+msgstr "Lista con viñetas"
+
+#: src/ui/composer-window.blp:215
+msgid "Numbered List"
+msgstr "Lista numerada"
+
+#: src/ui/composer-window.blp:232
+msgid "Add Attachment"
+msgstr "Añadir adjunto"
+
+#: src/ui/main-window.blp:29
+msgid "Welcome to Postcard"
+msgstr "Le damos la bienvenida a Postcard"
+
+#: src/ui/main-window.blp:30
+msgid "Add a mail account to get started."
+msgstr "Añada una cuenta de correo para empezar."
+
+#: src/ui/main-window.blp:43
+msgid "Use Online Accounts"
+msgstr "Usar «Cuentas en línea»"
+
+#: src/ui/main-window.blp:60
+msgid "Folders"
+msgstr "Carpetas"
+
+#: src/ui/main-window.blp:68
+msgid "Resize folder sidebar"
+msgstr "Ajustar el ancho de la barra de carpetas"
+
+#: src/ui/main-window.blp:87
+msgid "Main Menu"
+msgstr "Menú principal"
+
+#: src/ui/main-window.blp:109
+msgid "Conversations"
+msgstr "Conversaciones"
+
+#: src/ui/main-window.blp:117
+msgid "Resize conversation list"
+msgstr "Ajustar el ancho de la lista de conversaciones"
+
+#: src/ui/main-window.blp:133
+msgid "Show Unread Only"
+msgstr "Mostrar solo los no leídos"
+
+#: src/ui/main-window.blp:139
+msgid "Search"
+msgstr "Buscar"
+
+#: src/ui/main-window.blp:149
+msgid "Search mail"
+msgstr "Buscar en el correo"
+
+#: src/ui/main-window.blp:169
+msgid "No Messages"
+msgstr "No hay mensajes"
+
+#: src/ui/main-window.blp:170
+msgid "This folder is empty."
+msgstr "Esta carpeta está vacía."
+
+#: src/ui/main-window.blp:177
+msgid "Checking for Mail…"
+msgstr "Comprobando si hay correo nuevo…"
+
+#: src/ui/main-window.blp:192
+msgid "Reader"
+msgstr "Panel de lectura"
+
+#: src/ui/main-window.blp:202
+msgid "Reply"
+msgstr "Responder"
+
+#: src/ui/main-window.blp:208
+msgid "Reply All"
+msgstr "Responder a todos"
+
+#: src/ui/main-window.blp:214
+msgid "Forward"
+msgstr "Reenviar"
+
+#: src/ui/main-window.blp:239
+msgid "Move to Folder"
+msgstr "Mover a una carpeta"
+
+#: src/ui/main-window.blp:276
+msgid "Select a Conversation"
+msgstr "Seleccione una conversación"
+
+#: src/ui/main-window.blp:277
+msgid "Pick a message from the list to read it here."
+msgstr "Elija un mensaje de la lista para leerlo aquí."
+
+#: src/ui/main-window.blp:284
+msgid "Loading Message…"
+msgstr "Cargando mensaje…"
+
+#: src/ui/main-window.blp:356
+msgid "_Add Account"
+msgstr "_Añadir cuenta"
+
+#: src/ui/main-window.blp:360
+msgid "_Online Accounts"
+msgstr "Cuentas en _línea"
+
+#: src/ui/main-window.blp:364
+msgid "_Manage Accounts"
+msgstr "_Gestionar cuentas"
+
+#: src/ui/main-window.blp:371
+msgid "_Preferences"
+msgstr "_Preferencias"
+
+#: src/ui/main-window.blp:375
+msgid "_Keyboard Shortcuts"
+msgstr "Combinaciones de _teclas"
+
+#: src/ui/main-window.blp:379
+msgid "_About Postcard"
+msgstr "Acerca _de Postcard"
+
+#: src/ui/main-window.blp:386
+msgid "_Quit"
+msgstr "_Salir"
+
+#: src/ui/online-accounts-dialog.blp:5
+msgid "Online Accounts"
+msgstr "Cuentas en línea"
+
+#: src/ui/online-accounts-dialog.blp:19
+msgid "Accounts in GNOME Settings"
+msgstr "Cuentas en «Configuración» de GNOME"
+
+#: src/ui/online-accounts-dialog.blp:20
+msgid "Postcard signs in to these for you, so there is no password to enter."
+msgstr ""
+"Postcard inicia sesión en estas cuentas sin que tenga que introducir la "
+"contraseña."
+
+#: src/ui/online-accounts-dialog.blp:25 src/ui/online-accounts-dialog.blp:41
+msgid "Open Online Accounts"
+msgstr "Abrir «Cuentas en línea»"
+
+#: src/ui/online-accounts-dialog.blp:38
+msgid "No Online Accounts"
+msgstr "No hay cuentas en línea"
+
+#: src/ui/online-accounts-dialog.blp:39
+msgid "Connect an account in GNOME Settings and it will show up here."
+msgstr "Añada una cuenta en «Configuración» de GNOME y aparecerá aquí."
+
+#: src/ui/preferences-dialog.blp:5
+msgid "Preferences"
+msgstr "Preferencias"
+
+#: src/ui/preferences-dialog.blp:9 src/ui/shortcuts-dialog.blp:6
+msgid "General"
+msgstr "General"
+
+#: src/ui/preferences-dialog.blp:12
+msgid "New Mail Notifications"
+msgstr "Notificaciones de correo nuevo"
+
+#: src/ui/preferences-dialog.blp:13
+msgid "Show a notification when new mail arrives"
+msgstr "Mostrar una notificación cuando llegue correo nuevo"
+
+#: src/ui/preferences-dialog.blp:17
+msgid "Load Remote Images"
+msgstr "Cargar imágenes remotas"
+
+#: src/ui/preferences-dialog.blp:18
+msgid "Load images from the internet without asking"
+msgstr "Cargar imágenes de Internet sin preguntar"
+
+#: src/ui/preferences-dialog.blp:22
+msgid "Load Sender Avatars"
+msgstr "Cargar avatares de remitentes"
+
+#: src/ui/preferences-dialog.blp:23
+msgid "Fetch sender pictures from Gravatar, which tells them who emails you"
+msgstr ""
+"Obtener los avatares de Gravatar, lo que revela al servicio quién le escribe"
+
+#: src/ui/preferences-dialog.blp:27
+msgid "Show Account Names"
+msgstr "Mostrar nombres de cuenta"
+
+#: src/ui/preferences-dialog.blp:28
+msgid ""
+"Name accounts in the sidebar by their display name instead of their address"
+msgstr ""
+"Mostrar el nombre visible de cada cuenta en la barra lateral en lugar de su "
+"dirección de correo"
+
+#: src/ui/preferences-dialog.blp:32
+msgid "Run in Background"
+msgstr "Ejecutar en segundo plano"
+
+#: src/ui/preferences-dialog.blp:33
+msgid "Keep checking for mail after the window is closed"
+msgstr "Seguir comprobando el correo después de cerrar la ventana"
+
+#: src/ui/preferences-dialog.blp:37
+msgid "Start at Login"
+msgstr "Ejecutar al iniciar sesión"
+
+#: src/ui/preferences-dialog.blp:38
+msgid "Start hidden when you log in and keep checking for mail"
+msgstr ""
+"Al iniciar sesión, arrancar sin mostrar la ventana y seguir comprobando el "
+"correo"
+
+#: src/ui/preferences-dialog.blp:43
+msgid "Signature"
+msgstr "Firma"
+
+#: src/ui/preferences-dialog.blp:46
+msgid "Append Signature"
+msgstr "Añadir firma"
+
+#: src/ui/preferences-dialog.blp:47
+msgid "Add a signature to messages you send"
+msgstr "Añadir una firma a los mensajes que envíe"
+
+#: src/ui/preferences-dialog.blp:51
+msgid "HTML Signature"
+msgstr "Firma en HTML"
+
+#: src/ui/preferences-dialog.blp:52
+msgid "Use the text below as HTML markup, as-is"
+msgstr "Insertar el texto de abajo como HTML, tal cual"
+
+#: src/ui/shortcuts-dialog.blp:8
+msgctxt "shortcut window"
+msgid "New Window"
+msgstr "Ventana nueva"
+
+#: src/ui/shortcuts-dialog.blp:13
+msgctxt "shortcut window"
+msgid "Preferences"
+msgstr "Preferencias"
+
+#: src/ui/shortcuts-dialog.blp:18
+msgctxt "shortcut window"
+msgid "Show Shortcuts"
+msgstr "Mostrar combinaciones de teclas"
+
+#: src/ui/shortcuts-dialog.blp:23
+msgctxt "shortcut window"
+msgid "Quit"
+msgstr "Salir"
+
+#: src/ui/shortcuts-dialog.blp:29
+msgid "Mail"
+msgstr "Correo"
+
+#: src/ui/shortcuts-dialog.blp:31
+msgctxt "shortcut window"
+msgid "New Message"
+msgstr "Mensaje nuevo"
+
+#: src/ui/shortcuts-dialog.blp:36
+msgctxt "shortcut window"
+msgid "Reply"
+msgstr "Responder"
+
+#: src/ui/shortcuts-dialog.blp:41
+msgctxt "shortcut window"
+msgid "Reply All"
+msgstr "Responder a todos"
+
+#: src/ui/shortcuts-dialog.blp:46
+msgctxt "shortcut window"
+msgid "Forward"
+msgstr "Reenviar"
+
+#: src/ui/shortcuts-dialog.blp:51
+msgctxt "shortcut window"
+msgid "Refresh"
+msgstr "Actualizar"
+
+#: src/ui/shortcuts-dialog.blp:56
+msgctxt "shortcut window"
+msgid "Search"
+msgstr "Buscar"
+
+#: src/ui/shortcuts-dialog.blp:61
+msgctxt "shortcut window"
+msgid "Mark Read/Unread"
+msgstr "Marcar como leído o no leído"
+
+#: src/ui/shortcuts-dialog.blp:66
+msgctxt "shortcut window"
+msgid "Star"
+msgstr "Destacar"
+
+#: src/ui/shortcuts-dialog.blp:71
+msgctxt "shortcut window"
+msgid "Archive"
+msgstr "Archivar"
+
+#: src/ui/shortcuts-dialog.blp:76
+msgctxt "shortcut window"
+msgid "Delete"
+msgstr "Eliminar"
+
+#: src/ui/shortcuts-dialog.blp:82
+msgid "Composer"
+msgstr "Editor de mensajes"
+
+#: src/ui/shortcuts-dialog.blp:84
+msgctxt "shortcut window"
+msgid "Send"
+msgstr "Enviar"
+
+#: src/ui/shortcuts-dialog.blp:89
+msgctxt "shortcut window"
+msgid "Undo"
+msgstr "Deshacer"
+
+#: src/ui/shortcuts-dialog.blp:94
+msgctxt "shortcut window"
+msgid "Redo"
+msgstr "Rehacer"
+
+#: src/ui/shortcuts-dialog.blp:99
+msgctxt "shortcut window"
+msgid "Bold"
+msgstr "Negrita"
+
+#: src/ui/shortcuts-dialog.blp:104
+msgctxt "shortcut window"
+msgid "Italic"
+msgstr "Cursiva"
+
+#: src/ui/shortcuts-dialog.blp:109
+msgctxt "shortcut window"
+msgid "Underline"
+msgstr "Subrayado"
+
+#: src/ui/shortcuts-dialog.blp:114
+msgctxt "shortcut window"
+msgid "Insert Link"
+msgstr "Insertar enlace"

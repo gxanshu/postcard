@@ -1,6 +1,8 @@
 using Gtk 4.0;
 using Adw 1;
 
+// Adw.Dialog puts its own title in the header bar, so the bar stays bare like
+// the other dialogs in the app.
 template $PostcardFoldersDialog: Adw.Dialog {
     title: _("Folders");
     content-width: 480;
@@ -8,12 +10,7 @@ template $PostcardFoldersDialog: Adw.Dialog {
 
     child: Adw.ToolbarView {
         [top]
-        Adw.HeaderBar {
-            [title]
-            Adw.WindowTitle {
-                title: _("Folders");
-            }
-        }
+        Adw.HeaderBar {}
 
         content: Gtk.ScrolledWindow {
             child: Adw.PreferencesPage page {};

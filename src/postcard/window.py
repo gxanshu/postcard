@@ -531,7 +531,7 @@ class PostcardMainWindow(Adw.ApplicationWindow):
     def _on_manage_folders(self, *_args: object) -> None:
         if not self._accounts:
             return
-        dialog = PostcardFoldersDialog(self._db)
+        dialog = PostcardFoldersDialog(self._db, self._account_label)
         dialog.connect("folders-changed", lambda *_: self._reload_folders())
         dialog.present(self)
 
@@ -1620,17 +1620,13 @@ class PostcardMainWindow(Adw.ApplicationWindow):
         tree_row = self._folder_selection.get_selected_item()
         if not isinstance(tree_row, Gtk.TreeListRow):
             return False
-        folder = tree_row.get_item()
-        if not isinstance(folder, Folder):
-            return False
-        row = self._folder_rows.get(folder.id)
-        if row is None:
+        folder = self._menu_folder(tree_row.get_item())
+        row = self._folder_rows.get(folder.id) if folder is not None else None
+        if folder is None or row is None:
             return False
         return self._open_folder_menu(folder, row, 16.0, row.get_height() / 2)
 
-    # The folder a list item stands for, when it has a menu to offer. Account
-    # headings and the Inbox don't: an account is a heading, and the inbox has
-    # to stay in the sidebar.
+    # The folder a list item stands for, when it has a menu to offer.
     def _folder_at(self, item: Gtk.ListItem) -> Folder | None:
         position = item.get_position()
         if position == Gtk.INVALID_LIST_POSITION:
@@ -1638,10 +1634,18 @@ class PostcardMainWindow(Adw.ApplicationWindow):
         tree_row = self._folder_tree_model.get_item(position)
         if not isinstance(tree_row, Gtk.TreeListRow):
             return None
-        folder = tree_row.get_item()
-        if not isinstance(folder, Folder) or not mail_sync.can_hide_folder(folder):
+        return self._menu_folder(tree_row.get_item())
+
+    # Account headings offer no menu, and neither do the rows that aren't
+    # database folders: the synthetic All Inboxes row, the Inbox and the
+    # Outbox. Their "Hide Folder" target would be missing or refused, so the
+    # item would look enabled and do nothing.
+    def _menu_folder(self, entry: object) -> Folder | None:
+        if not isinstance(entry, Folder):
             return None
-        return folder
+        if entry.id == ALL_INBOXES_ID or not mail_sync.can_hide_folder(entry):
+            return None
+        return entry
 
     def _open_folder_menu(
         self, folder: Folder, source: Gtk.Widget, x: float, y: float
@@ -1661,11 +1665,7 @@ class PostcardMainWindow(Adw.ApplicationWindow):
 
     # Hiding from the row's menu only touches the sidebar, so a toast that
     # offers to put it back is the whole confirmation.
-    def _on_hide_folder(
-        self, _action: Gio.SimpleAction, param: GLib.Variant | None
-    ) -> None:
-        if param is None:
-            return
+    def _on_hide_folder(self, _action: Gio.SimpleAction, param: GLib.Variant) -> None:
         folder = self._folders_by_id.get(param.get_int32())
         if folder is None or not mail_sync.can_hide_folder(folder):
             return

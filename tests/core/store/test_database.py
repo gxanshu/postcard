@@ -179,6 +179,20 @@ def test_set_folder_hidden_keeps_the_folder_and_its_mail(db, folder):
     assert db.folders_for_account(folder.account_id)[0].is_hidden is False
 
 
+def test_a_hidden_folder_keeps_its_state_across_a_sync(db, folder):
+    incoming(db, folder.id, "1")
+    db.set_folder_hidden(folder.id, True)
+
+    # What a sync does to the server's folder list: keep what it still lists,
+    # then re-read or re-create each folder it saw.
+    db.prune_folders(folder.account_id, {folder.name, "Outbox"})
+    again = db.get_or_create_folder(folder.account_id, folder.name)
+
+    assert again.id == folder.id
+    assert again.is_hidden is True
+    assert len(db.emails_in_folder(folder.id)) == 1
+
+
 def test_the_visibility_column_is_added_to_an_existing_database(tmp_path):
     # Simulate a database from before this feature: the column gone and the
     # version one migration behind.

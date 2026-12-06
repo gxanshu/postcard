@@ -1057,8 +1057,37 @@ def test_visible_folders_survives_a_parent_cycle():
     assert [f.name for f in mail_sync.visible_folders(folders)] == ["A", "B"]
 
 
-def test_the_inbox_alone_cannot_be_hidden():
+def test_a_flagged_inbox_or_outbox_stays_in_the_sidebar():
+    # Nothing can flip these back to visible, so a stray flag must not hide
+    # them; the flag is left alone but ignored.
+    folders = [
+        named_folder(1, "INBOX", is_hidden=True),
+        named_folder(2, mail_sync.OUTBOX_FOLDER, is_hidden=True),
+        named_folder(3, "Archive", is_hidden=True),
+    ]
+
+    assert [f.name for f in mail_sync.visible_folders(folders)] == [
+        "INBOX",
+        mail_sync.OUTBOX_FOLDER,
+    ]
+
+
+def test_visible_folders_takes_a_generator():
+    # The iterable is walked more than once; a generator must not come back
+    # empty.
+    folders = [named_folder(1, "INBOX"), named_folder(2, "Archive")]
+
+    visible = mail_sync.visible_folders(folder for folder in folders)
+
+    assert [f.name for f in visible] == ["INBOX", "Archive"]
+
+
+def test_the_inbox_and_the_outbox_cannot_be_hidden():
     assert not mail_sync.can_hide_folder(stored_folder("INBOX"))
+    # A Graph inbox is named by an opaque id; only its stated role says so.
+    assert not mail_sync.can_hide_folder(stored_folder("AAMk-inbox", role="inbox"))
+    # Local-only, and the only place queued mail shows up.
+    assert not mail_sync.can_hide_folder(stored_folder(mail_sync.OUTBOX_FOLDER))
     assert mail_sync.can_hide_folder(stored_folder("Archive"))
 
 
@@ -1070,6 +1099,17 @@ def test_folder_path_names_every_parent():
 
     assert mail_sync.folder_path(folders[1], folders) == "Archive"
     assert mail_sync.folder_path(folders[2], folders) == "Archive/2024"
+
+
+def test_folder_root_walks_to_the_top_of_the_branch():
+    folders = {
+        1: named_folder(1, "Archive"),
+        2: named_folder(2, "Archive/2024", parent_id=1),
+        3: named_folder(3, "Archive/2024/Q1", parent_id=2),
+    }
+
+    assert mail_sync.folder_root(folders[1], folders) is folders[1]
+    assert mail_sync.folder_root(folders[3], folders) is folders[1]
 
 
 def test_graph_mailboxes_keep_the_order_they_came_in():

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: postcard\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 20:43+0100\n"
+"POT-Creation-Date: 2026-12-06 21:10+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -236,7 +236,7 @@ msgstr ""
 msgid "Insert Link"
 msgstr ""
 
-#: src/postcard/composer_window.py:703 src/postcard/window.py:2415
+#: src/postcard/composer_window.py:703 src/postcard/window.py:2553
 #: src/ui/account-dialog.blp:17 src/ui/composer-window.blp:17
 msgid "Cancel"
 msgstr ""
@@ -253,9 +253,9 @@ msgstr ""
 msgid "Remove Attachment"
 msgstr ""
 
-#: src/postcard/composer_window.py:926 src/postcard/window.py:937
-#: src/postcard/window.py:1372 src/postcard/window.py:2266
-#: src/postcard/window.py:2664
+#: src/postcard/composer_window.py:926 src/postcard/window.py:952
+#: src/postcard/window.py:1461 src/postcard/window.py:2404
+#: src/postcard/window.py:2802
 msgid "Could not sign in to this account."
 msgstr ""
 
@@ -312,21 +312,22 @@ msgstr ""
 msgid "Microsoft is busy right now. Try again in a moment."
 msgstr ""
 
-#: src/postcard/folders_dialog.py:43
+#: src/postcard/folders_dialog.py:48
 msgid ""
 "Hidden folders stay synced. Hiding a folder also hides the folders inside it."
 msgstr ""
 
-#: src/postcard/folders_dialog.py:59
+#. Always in the sidebar, whatever a stored flag says.
+#: src/postcard/folders_dialog.py:77
 msgid "Always shown"
 msgstr ""
 
-#: src/postcard/mail_sync.py:1022
+#: src/postcard/mail_sync.py:1048
 #, python-brace-format
 msgid "Today {time}"
 msgstr ""
 
-#: src/postcard/mail_sync.py:1024
+#: src/postcard/mail_sync.py:1050
 msgid "Yesterday"
 msgstr ""
 
@@ -430,84 +431,84 @@ msgstr ""
 msgid "Quit"
 msgstr ""
 
-#: src/postcard/window.py:105
+#: src/postcard/window.py:120
 #, python-brace-format
 msgid "Archived"
 msgid_plural "Archived {n} conversations"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/postcard/window.py:107
+#: src/postcard/window.py:122
 #, python-brace-format
 msgid "Unarchived"
 msgid_plural "Unarchived {n} conversations"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/postcard/window.py:108
+#: src/postcard/window.py:123
 #, python-brace-format
 msgid "Deleted"
 msgid_plural "Deleted {n} conversations"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/postcard/window.py:322
+#: src/postcard/window.py:337
 msgid "All Inboxes"
 msgstr ""
 
-#: src/postcard/window.py:945
+#: src/postcard/window.py:960
 #, python-brace-format
 msgid "Action failed: {msg}"
 msgstr ""
 
-#: src/postcard/window.py:1025 src/postcard/window.py:2149
+#: src/postcard/window.py:1114 src/postcard/window.py:2287
 #: src/ui/main-window.blp:225
 msgid "Mark Read"
 msgstr ""
 
-#: src/postcard/window.py:1027 src/postcard/window.py:2152
+#: src/postcard/window.py:1116 src/postcard/window.py:2290
 msgid "Mark Unread"
 msgstr ""
 
-#: src/postcard/window.py:1029 src/postcard/window.py:2156
+#: src/postcard/window.py:1118 src/postcard/window.py:2294
 msgid "Unstar"
 msgstr ""
 
-#: src/postcard/window.py:1029 src/postcard/window.py:2159
+#: src/postcard/window.py:1118 src/postcard/window.py:2297
 #: src/ui/main-window.blp:232
 msgid "Star"
 msgstr ""
 
-#: src/postcard/window.py:1036 src/ui/main-window.blp:266
+#: src/postcard/window.py:1125 src/ui/main-window.blp:266
 msgid "Delete"
 msgstr ""
 
-#: src/postcard/window.py:1040
+#: src/postcard/window.py:1129
 msgid "Move to"
 msgstr ""
 
-#: src/postcard/window.py:1045 src/postcard/window.py:2416
+#: src/postcard/window.py:1134 src/postcard/window.py:2554
 #: src/ui/main-window.blp:245
 msgid "Unsubscribe"
 msgstr ""
 
-#: src/postcard/window.py:1064
+#: src/postcard/window.py:1153
 msgid "Unarchive"
 msgstr ""
 
-#: src/postcard/window.py:1065 src/ui/main-window.blp:255
+#: src/postcard/window.py:1154 src/ui/main-window.blp:255
 #: src/ui/main-window.blp:260
 msgid "Archive"
 msgstr ""
 
-#: src/postcard/window.py:1097
+#: src/postcard/window.py:1186
 #, python-brace-format
 msgid "Moved to {name}"
 msgid_plural "Moved {n} conversations to {name}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/postcard/window.py:1120
+#: src/postcard/window.py:1209
 #, python-brace-format
 msgid "No {role} folder for {account}."
 msgstr ""
@@ -515,119 +516,119 @@ msgstr ""
 #. High priority: a normal toast queues behind whatever is on screen (a
 #. "no such folder" warning, say), and its 5s wait is the whole undo
 #. window -- Undo would appear only once the move had already gone out.
-#: src/postcard/window.py:1217 src/postcard/window.py:1547
+#: src/postcard/window.py:1306 src/postcard/window.py:1676
 #: src/ui/composer-window.blp:158
 msgid "Undo"
 msgstr ""
 
-#: src/postcard/window.py:1366 src/postcard/window.py:1380
+#: src/postcard/window.py:1455 src/postcard/window.py:1469
 #, python-brace-format
 msgid "Move failed: {msg}"
 msgstr ""
 
-#: src/postcard/window.py:1517
+#: src/postcard/window.py:1657
 msgid "Hide Folder"
 msgstr ""
 
-#: src/postcard/window.py:1522
+#: src/postcard/window.py:1662
 msgid "Manage Folders"
 msgstr ""
 
-#: src/postcard/window.py:1546
+#: src/postcard/window.py:1675
 #, python-brace-format
 msgid "{folder} hidden"
 msgstr ""
 
 #. No UID and no cached copy: nothing to fetch until the next sync.
-#: src/postcard/window.py:2228
+#: src/postcard/window.py:2366
 msgid "This message hasn't finished syncing yet."
 msgstr ""
 
-#: src/postcard/window.py:2233
+#: src/postcard/window.py:2371
 msgid "This message's mailbox is no longer available."
 msgstr ""
 
-#: src/postcard/window.py:2321
+#: src/postcard/window.py:2459
 #, python-brace-format
 msgid "Couldn't save {name}."
 msgstr ""
 
-#: src/postcard/window.py:2334
+#: src/postcard/window.py:2472
 #, python-brace-format
 msgid "Couldn't save {name}: {msg}"
 msgstr ""
 
-#: src/postcard/window.py:2340
+#: src/postcard/window.py:2478
 #, python-brace-format
 msgid "Saved {name}."
 msgstr ""
 
-#: src/postcard/window.py:2355 src/postcard/window.py:2376
+#: src/postcard/window.py:2493 src/postcard/window.py:2514
 #, python-brace-format
 msgid "Couldn't open {name}."
 msgstr ""
 
-#: src/postcard/window.py:2410
+#: src/postcard/window.py:2548
 msgid "Unsubscribe from this list?"
 msgstr ""
 
-#: src/postcard/window.py:2411
+#: src/postcard/window.py:2549
 #, python-brace-format
 msgid "A request will be sent to {destination}."
 msgstr ""
 
-#: src/postcard/window.py:2453
+#: src/postcard/window.py:2591
 msgid "Couldn't unsubscribe. The list didn't accept the request."
 msgstr ""
 
-#: src/postcard/window.py:2455
+#: src/postcard/window.py:2593
 msgid "Unsubscribed. It can take a few days to take effect."
 msgstr ""
 
-#: src/postcard/window.py:2557
+#: src/postcard/window.py:2695
 #, python-brace-format
 msgid "Sent {n} queued message(s)."
 msgstr ""
 
-#: src/postcard/window.py:2568
+#: src/postcard/window.py:2706
 #, python-brace-format
 msgid "Couldn't send a queued message. {reason}"
 msgid_plural "Couldn't send {n} queued messages. {reason}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/postcard/window.py:2860
+#: src/postcard/window.py:2998
 #, python-brace-format
 msgid "{n} new message"
 msgid_plural "{n} new messages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/postcard/window.py:2878
+#: src/postcard/window.py:3016
 #, python-brace-format
 msgid "{n} new messages"
 msgstr ""
 
-#: src/postcard/window.py:2934
+#: src/postcard/window.py:3072
 #, python-brace-format
 msgid "{account}: {reason}"
 msgstr ""
 
 #. Auth failures aren't worth a Retry button (same password); everything
 #. else is a transient connection problem the user can retry.
-#: src/postcard/window.py:2942
+#: src/postcard/window.py:3080
 msgid "Retry"
 msgstr ""
 
-#: src/postcard/window.py:2951
+#: src/postcard/window.py:3089
 msgid "You're offline. Postcard will reconnect when your connection returns."
 msgstr ""
 
-#: src/postcard/window.py:2989
+#: src/postcard/window.py:3127
 msgid "Postcard is running in the background"
 msgstr ""
 
-#: src/postcard/window.py:2990
+#: src/postcard/window.py:3128
 msgid "It will keep checking for new mail. Quit to stop."
 msgstr ""
 
@@ -746,8 +747,7 @@ msgstr ""
 msgid "Add Attachment"
 msgstr ""
 
-#: src/ui/folders-dialog.blp:5 src/ui/folders-dialog.blp:14
-#: src/ui/main-window.blp:60
+#: src/ui/folders-dialog.blp:7 src/ui/main-window.blp:60
 msgid "Folders"
 msgstr ""
 

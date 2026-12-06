@@ -794,9 +794,10 @@ def can_hide_folder(folder: Folder) -> bool:
 
     The inbox is where a new window opens, what the unified inbox and the tray
     count, and where the watcher listens, so hiding it would leave the sidebar
-    with no sensible place to land.
+    with no sensible place to land. The Outbox is local-only and the one place
+    a message stuck behind a failed send shows up, so it has to stay visible.
     """
-    return folder_role(folder) is not FolderRole.INBOX
+    return folder.name != OUTBOX_FOLDER and folder_role(folder) is not FolderRole.INBOX
 
 
 def is_hidden_with_parents(folder: Folder, by_id: Mapping[int, Folder]) -> bool:
@@ -824,8 +825,29 @@ def visible_folders(folders: Iterable[Folder]) -> list[Folder]:
     children: a promoted child would show only its leaf name, without the
     parent that tells it apart from another folder of the same name.
     """
+    # Materialised: the iterable is walked twice, and a generator would be
+    # empty by the time the comprehension runs.
+    folders = list(folders)
     by_id = {folder.id: folder for folder in folders}
-    return [folder for folder in folders if not is_hidden_with_parents(folder, by_id)]
+    return [
+        folder
+        for folder in folders
+        # The Inbox and the Outbox are never hidden, even if a flag says so:
+        # a folder that can't be shown again must not be able to disappear.
+        if not can_hide_folder(folder) or not is_hidden_with_parents(folder, by_id)
+    ]
+
+
+def _ancestor_chain(folder: Folder, by_id: Mapping[int, Folder]) -> list[Folder]:
+    """A folder's parents, nearest first. Guarded against parent_id cycles."""
+    chain: list[Folder] = []
+    seen = {folder.id}
+    parent = by_id.get(folder.parent_id) if folder.parent_id is not None else None
+    while parent is not None and parent.id not in seen:
+        chain.append(parent)
+        seen.add(parent.id)
+        parent = by_id.get(parent.parent_id) if parent.parent_id is not None else None
+    return chain
 
 
 def folder_path(folder: Folder, by_id: Mapping[int, Folder]) -> str:
@@ -835,15 +857,19 @@ def folder_path(folder: Folder, by_id: Mapping[int, Folder]) -> str:
     folder list needs the whole chain to tell two folders of the same name
     apart.
     """
-    labels = [folder_label(folder)]
-    seen = {folder.id}
-    parent = by_id.get(folder.parent_id) if folder.parent_id is not None else None
-    while parent is not None and parent.id not in seen:
-        labels.append(folder_label(parent))
-        seen.add(parent.id)
-        parent = by_id.get(parent.parent_id) if parent.parent_id is not None else None
+    chain = [folder, *_ancestor_chain(folder, by_id)]
     delimiter = folder.delimiter or "/"
-    return delimiter.join(reversed(labels))
+    return delimiter.join(folder_label(item) for item in reversed(chain))
+
+
+def folder_root(folder: Folder, by_id: Mapping[int, Folder]) -> Folder:
+    """The topmost folder above this one, or the folder itself.
+
+    A flat list sorts a nested subtree by its root, so the whole Archive branch
+    stays together under Archive's place in the sidebar order.
+    """
+    chain = _ancestor_chain(folder, by_id)
+    return chain[-1] if chain else folder
 
 
 def is_outgoing(folder: Folder) -> bool:

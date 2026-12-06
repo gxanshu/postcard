@@ -1,8 +1,10 @@
+from collections.abc import Callable
 from gettext import gettext as _
 
 from gi.repository import Adw, GObject, Gtk
 
 from . import mail_sync
+from .core.models.account import Account
 from .core.models.folder import Folder
 from .core.store.database import Database
 
@@ -19,9 +21,12 @@ class PostcardFoldersDialog(Adw.Dialog):
 
     page: Adw.PreferencesPage = Gtk.Template.Child()
 
-    def __init__(self, db: Database) -> None:
+    def __init__(self, db: Database, account_label: Callable[[Account], str]) -> None:
         super().__init__()
         self._db = db
+        # The window's own rule for an account's name, so the dialog's groups
+        # match the sidebar headings.
+        self._account_label = account_label
         # One index per account, so ancestor rows can be found while a switch
         # changes a folder's own state.
         self._indexes: list[dict[int, Folder]] = []
@@ -37,7 +42,7 @@ class PostcardFoldersDialog(Adw.Dialog):
                 continue
             self._indexes.append(by_id)
 
-            group = Adw.PreferencesGroup(title=account.email)
+            group = Adw.PreferencesGroup(title=self._account_label(account))
             group.set_description(
                 _(
                     "Hidden folders stay synced. Hiding a folder also hides "
@@ -45,24 +50,35 @@ class PostcardFoldersDialog(Adw.Dialog):
                 )
             )
             for folder in sorted(
-                by_id.values(),
-                key=lambda folder: mail_sync.folder_path(folder, by_id).casefold(),
+                by_id.values(), key=lambda folder: self._order_key(folder, by_id)
             ):
                 group.add(self._build_row(folder, by_id))
             self.page.add(group)
+
+    # The sidebar's order, flattened: role folders first and then by path, with
+    # a nested folder sorting next to the root of its branch so the tree stays
+    # readable as a list.
+    def _order_key(self, folder: Folder, by_id: dict[int, Folder]) -> tuple[int, str]:
+        root = mail_sync.folder_root(folder, by_id)
+        return (
+            mail_sync.sidebar_key(root)[0],
+            mail_sync.folder_path(folder, by_id).casefold(),
+        )
 
     def _build_row(self, folder: Folder, by_id: dict[int, Folder]) -> Adw.SwitchRow:
         label = mail_sync.folder_label(folder)
         path = mail_sync.folder_path(folder, by_id)
         row = Adw.SwitchRow(title=label, subtitle=path if path != label else "")
-        if not mail_sync.can_hide_folder(folder):
+        can_hide = mail_sync.can_hide_folder(folder)
+        if can_hide:
+            row.set_sensitive(self._is_shown_by_parent(folder, by_id))
+        else:
+            # Always in the sidebar, whatever a stored flag says.
             row.set_subtitle(_("Always shown"))
             row.set_sensitive(False)
-        else:
-            row.set_sensitive(self._is_shown_by_parent(folder, by_id))
         # Set before connecting: a switch built in its final position must not
         # read as a click.
-        row.set_active(not folder.is_hidden)
+        row.set_active(not folder.is_hidden if can_hide else True)
         row.connect("notify::active", self._on_row_active, folder)
 
         icon = Gtk.Image.new_from_icon_name(folder.icon_name)

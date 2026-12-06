@@ -1,0 +1,22 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $PostcardFoldersDialog: Adw.Dialog {
+    title: _("Folders");
+    content-width: 480;
+    content-height: 560;
+
+    child: Adw.ToolbarView {
+        [top]
+        Adw.HeaderBar {
+            [title]
+            Adw.WindowTitle {
+                title: _("Folders");
+            }
+        }
+
+        content: Gtk.ScrolledWindow {
+            child: Adw.PreferencesPage page {};
+        };
+    };
+}

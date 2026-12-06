@@ -1,0 +1,98 @@
+from gettext import gettext as _
+
+from gi.repository import Adw, GObject, Gtk
+
+from . import mail_sync
+from .core.models.folder import Folder
+from .core.store.database import Database
+
+
+# Every folder of every account, with the switch that puts it in the sidebar.
+# Hiding is a local choice: the folder is still listed and synced, so its mail
+# is there the moment it is shown again.
+@Gtk.Template(resource_path="/in/gxanshu/postcard/ui/folders-dialog.ui")
+class PostcardFoldersDialog(Adw.Dialog):
+    __gtype_name__ = "PostcardFoldersDialog"
+    __gsignals__ = {
+        "folders-changed": (GObject.SignalFlags.RUN_FIRST, None, ()),
+    }
+
+    page: Adw.PreferencesPage = Gtk.Template.Child()
+
+    def __init__(self, db: Database) -> None:
+        super().__init__()
+        self._db = db
+        # One index per account, so ancestor rows can be found while a switch
+        # changes a folder's own state.
+        self._indexes: list[dict[int, Folder]] = []
+        self._rows: dict[int, Adw.SwitchRow] = {}
+        self._build()
+
+    def _build(self) -> None:
+        for account in self._db.accounts():
+            by_id = {
+                folder.id: folder for folder in self._db.folders_for_account(account.id)
+            }
+            if not by_id:
+                continue
+            self._indexes.append(by_id)
+
+            group = Adw.PreferencesGroup(title=account.email)
+            group.set_description(
+                _(
+                    "Hidden folders stay synced. Hiding a folder also hides "
+                    "the folders inside it."
+                )
+            )
+            for folder in sorted(
+                by_id.values(),
+                key=lambda folder: mail_sync.folder_path(folder, by_id).casefold(),
+            ):
+                group.add(self._build_row(folder, by_id))
+            self.page.add(group)
+
+    def _build_row(self, folder: Folder, by_id: dict[int, Folder]) -> Adw.SwitchRow:
+        label = mail_sync.folder_label(folder)
+        path = mail_sync.folder_path(folder, by_id)
+        row = Adw.SwitchRow(title=label, subtitle=path if path != label else "")
+        if not mail_sync.can_hide_folder(folder):
+            row.set_subtitle(_("Always shown"))
+            row.set_sensitive(False)
+        else:
+            row.set_sensitive(self._is_shown_by_parent(folder, by_id))
+        # Set before connecting: a switch built in its final position must not
+        # read as a click.
+        row.set_active(not folder.is_hidden)
+        row.connect("notify::active", self._on_row_active, folder)
+
+        icon = Gtk.Image.new_from_icon_name(folder.icon_name)
+        row.add_prefix(icon)
+
+        self._rows[folder.id] = row
+        return row
+
+    # A folder nested in a hidden one can't be shown on its own: the sidebar
+    # has nowhere to put it without its parent.
+    def _is_shown_by_parent(self, folder: Folder, by_id: dict[int, Folder]) -> bool:
+        parent = by_id.get(folder.parent_id) if folder.parent_id is not None else None
+        return parent is None or not mail_sync.is_hidden_with_parents(parent, by_id)
+
+    def _on_row_active(
+        self, row: Adw.SwitchRow, _param: object, folder: Folder
+    ) -> None:
+        is_hidden = not row.get_active()
+        # A switch put back to where it already was isn't a choice; only a
+        # real flip is written and announced.
+        if is_hidden == folder.is_hidden:
+            return
+        folder.is_hidden = is_hidden
+        self._db.set_folder_hidden(folder.id, is_hidden)
+        self._refresh_sensitivity()
+        self.emit("folders-changed")
+
+    def _refresh_sensitivity(self) -> None:
+        for by_id in self._indexes:
+            for folder in by_id.values():
+                row = self._rows.get(folder.id)
+                if row is not None and mail_sync.can_hide_folder(folder):
+                    row.set_sensitive(self._is_shown_by_parent(folder, by_id))

@@ -36,6 +36,7 @@ from .core.models.folder import Folder
 from .core.net import errors, imap_session
 from .core.store.database import Database
 from .folder_row import FolderRow
+from .folders_dialog import PostcardFoldersDialog
 from .message_view import LoadCallback, MessageView
 from .online_accounts_dialog import PostcardOnlineAccountsDialog
 from .window_types import (
@@ -510,6 +511,15 @@ class PostcardMainWindow(Adw.ApplicationWindow):
         dialog.connect("closed", lambda *_: self.reload_accounts())
         dialog.present(self)
 
+    # Which folders the sidebar shows. The dialog writes each switch straight
+    # to the database; the signal is what redraws the sidebar.
+    def _on_manage_folders(self, *_args: object) -> None:
+        if not self._accounts:
+            return
+        dialog = PostcardFoldersDialog(self._db)
+        dialog.connect("folders-changed", lambda *_: self._reload_folders())
+        dialog.present(self)
+
     # Re-read accounts after they change (add/remove). _reload_folders picks a
     # new folder if the open one went with a deleted account.
     def reload_accounts(self) -> None:
@@ -703,9 +713,11 @@ class PostcardMainWindow(Adw.ApplicationWindow):
             ("add-account", self._on_add_account_clicked),
             ("online-accounts", self._on_online_accounts_clicked),
             ("manage-accounts", self._on_manage_accounts),
+            ("manage-folders", self._on_manage_folders),
         ):
             _register(self, name, handler)
         _register(self, "move", self._on_move, _MOVE_PARAM_TYPE)
+        _register(self, "hide-folder", self._on_hide_folder, "i")
 
         # Flag actions are Ctrl-modified so they don't fire while typing in search.
         app = self.get_application()
@@ -1434,6 +1446,11 @@ class PostcardMainWindow(Adw.ApplicationWindow):
     ) -> None:
         expander = Gtk.TreeExpander()
         expander.set_child(FolderRow())
+        # The row's own click toggles an account open; the secondary button
+        # opens the folder's own menu instead.
+        click = Gtk.GestureClick(button=3)
+        click.connect("pressed", self._on_folder_row_right_click, item)
+        expander.add_controller(click)
         item.set_child(expander)
 
     # bind: fill an existing widget from its item. Runs on every scroll, so it
@@ -1463,6 +1480,78 @@ class PostcardMainWindow(Adw.ApplicationWindow):
         assert isinstance(entry, Folder)
         self._folder_rows[entry.id] = row
         row.bind(entry, self._unread_badge(entry))
+
+    # The folder under the pointer gets a menu of its own: hiding is a local
+    # view choice, so it belongs beside the folder rather than only in a
+    # settings page. Same anchoring as the conversation rows.
+    def _on_folder_row_right_click(
+        self,
+        gesture: Gtk.GestureClick,
+        _n_press: int,
+        x: float,
+        y: float,
+        item: Gtk.ListItem,
+    ) -> None:
+        position = item.get_position()
+        if position == Gtk.INVALID_LIST_POSITION:
+            return
+        tree_row = self._folder_tree_model.get_item(position)
+        if not isinstance(tree_row, Gtk.TreeListRow):
+            return
+        folder = tree_row.get_item()
+        if not isinstance(folder, Folder) or not mail_sync.can_hide_folder(folder):
+            return
+
+        # Anchor the menu to the list: rebinding can recycle the row's widget
+        # under the press, and popping up over an unparented one aborts in C.
+        row_widget = gesture.get_widget()
+        if row_widget is None:
+            return
+        is_row_shown, point = row_widget.compute_point(
+            self.folder_list, Graphene.Point().init(x, y)
+        )
+        if not is_row_shown:
+            return
+
+        menu = Gio.Menu()
+        hide_item = Gio.MenuItem.new(_("Hide Folder"), None)
+        hide_item.set_action_and_target_value(
+            "win.hide-folder", GLib.Variant.new_int32(folder.id)
+        )
+        menu.append_item(hide_item)
+        menu.append(_("Manage Folders"), "win.manage-folders")
+
+        popover = Gtk.PopoverMenu.new_from_model(menu)
+        popover.set_parent(self.folder_list)
+        popover.set_has_arrow(False)
+        popover.connect("closed", lambda p: GLib.idle_add(p.unparent))
+        rect = Gdk.Rectangle()
+        rect.x, rect.y, rect.width, rect.height = int(point.x), int(point.y), 1, 1
+        popover.set_pointing_to(rect)
+        popover.popup()
+
+    # Hiding from the row's menu only touches the sidebar, so a toast that
+    # offers to put it back is the whole confirmation.
+    def _on_hide_folder(
+        self, _action: Gio.SimpleAction, param: GLib.Variant | None
+    ) -> None:
+        if param is None:
+            return
+        folder = self._folders_by_id.get(param.get_int32())
+        if folder is None or not mail_sync.can_hide_folder(folder):
+            return
+        self._db.set_folder_hidden(folder.id, True)
+        self._reload_folders()
+        toast = Adw.Toast(
+            title=_("{folder} hidden").format(folder=mail_sync.folder_label(folder)),
+            button_label=_("Undo"),
+        )
+        toast.connect("button-clicked", self._on_show_folder, folder.id)
+        self.toast_overlay.add_toast(toast)
+
+    def _on_show_folder(self, _toast: Adw.Toast, folder_id: int) -> None:
+        self._db.set_folder_hidden(folder_id, False)
+        self._reload_folders()
 
     def _account_label(self, account: Account) -> str:
         if not self._settings.get_boolean(SETTING_ACCOUNT_DISPLAY_NAME):
@@ -1614,11 +1703,15 @@ class PostcardMainWindow(Adw.ApplicationWindow):
             )
         ]
         self._folders_by_id = {folder.id: folder for folder in folders}
+        # A hidden folder is still synced and addressable; it only leaves the
+        # tree. _folders_by_id keeps every folder so mail can still be moved
+        # into one, and showing it again needs no re-sync.
+        visible = mail_sync.visible_folders(folders)
         # Two kinds of branch: top-level folders hang off their account, the
         # rest off their parent folder.
         self._account_roots = {}
         self._folder_children = {}
-        for folder in folders:
+        for folder in visible:
             if folder.parent_id is None:
                 self._account_roots.setdefault(folder.account_id, []).append(folder)
             else:
@@ -1626,7 +1719,7 @@ class PostcardMainWindow(Adw.ApplicationWindow):
 
         shape = (
             [account.id for account in accounts],
-            [(folder.id, folder.parent_id) for folder in folders],
+            [(folder.id, folder.parent_id) for folder in visible],
         )
         if shape != self._folder_shape:
             self._folder_shape = shape
@@ -1645,18 +1738,23 @@ class PostcardMainWindow(Adw.ApplicationWindow):
             for folder_id in set(cache) - live_ids:
                 del cache[folder_id]
 
-        # Nothing is selected on a first run, or after the open folder was
-        # pruned along with its account. An account row can't stand in: it is
-        # only a heading, so the list would sit empty with no way back. All
-        # Inboxes is in live_ids because it is not a database row -- it leaves
-        # the sidebar in _rebuild_folder_tree instead, with the second account.
-        if self._current_folder is not None and self._current_folder.id not in live_ids:
+        # Nothing is selected on a first run, after the open folder was pruned
+        # along with its account, or after it was hidden. An account row can't
+        # stand in: it is only a heading, so the list would sit empty with no
+        # way back. All Inboxes is in shown_ids because it is not a database
+        # row -- it leaves the sidebar in _rebuild_folder_tree instead, with
+        # the second account.
+        shown_ids = {folder.id for folder in visible} | {ALL_INBOXES_ID}
+        if (
+            self._current_folder is not None
+            and self._current_folder.id not in shown_ids
+        ):
             self._current_folder = None
         if self._current_folder is None:
             self._select_inbox_row()
 
         # All Inboxes rides along; _folder_rows only holds it while it is shown.
-        for folder in (*folders, self._all_inboxes_row):
+        for folder in (*visible, self._all_inboxes_row):
             row = self._folder_rows.get(folder.id)
             if row is not None:
                 row.bind(folder, self._unread_badge(folder))

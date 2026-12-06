@@ -1017,6 +1017,61 @@ def test_sidebar_puts_role_folders_first_then_the_rest_by_name():
     ]
 
 
+def named_folder(
+    folder_id: int, name: str, *, parent_id: int | None = None, is_hidden=False
+) -> Folder:
+    """A folder with a chosen id, for the tree helpers that need several."""
+    return Folder(
+        id=folder_id,
+        account_id=1,
+        name=name,
+        icon_name="folder-symbolic",
+        parent_id=parent_id,
+        is_hidden=is_hidden,
+    )
+
+
+def test_visible_folders_drops_the_hidden_ones():
+    folders = [named_folder(1, "INBOX"), named_folder(2, "Archive", is_hidden=True)]
+
+    assert [f.name for f in mail_sync.visible_folders(folders)] == ["INBOX"]
+
+
+def test_hiding_a_folder_hides_the_folders_nested_under_it():
+    folders = [
+        named_folder(1, "INBOX"),
+        named_folder(2, "Archive", is_hidden=True),
+        named_folder(3, "Archive/2024", parent_id=2),
+        named_folder(4, "Uni"),
+    ]
+
+    assert [f.name for f in mail_sync.visible_folders(folders)] == ["INBOX", "Uni"]
+
+
+def test_visible_folders_survives_a_parent_cycle():
+    folders = [
+        named_folder(1, "A", parent_id=2),
+        named_folder(2, "B", parent_id=1),
+    ]
+
+    assert [f.name for f in mail_sync.visible_folders(folders)] == ["A", "B"]
+
+
+def test_the_inbox_alone_cannot_be_hidden():
+    assert not mail_sync.can_hide_folder(stored_folder("INBOX"))
+    assert mail_sync.can_hide_folder(stored_folder("Archive"))
+
+
+def test_folder_path_names_every_parent():
+    folders = {
+        1: named_folder(1, "Archive"),
+        2: named_folder(2, "Archive/2024", parent_id=1),
+    }
+
+    assert mail_sync.folder_path(folders[1], folders) == "Archive"
+    assert mail_sync.folder_path(folders[2], folders) == "Archive/2024"
+
+
 def test_graph_mailboxes_keep_the_order_they_came_in():
     boxes = [
         MailboxInfo("long-inbox-id", "/", "", "Posteingang", "inbox", ""),

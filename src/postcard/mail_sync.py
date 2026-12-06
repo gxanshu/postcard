@@ -5,7 +5,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
-from collections.abc import Callable, Iterable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import date, datetime
@@ -787,6 +787,63 @@ def sidebar_key(folder: Folder) -> tuple[int, str]:
     role = folder_role(folder)
     rank = _SIDEBAR_ROLES.index(role) if role in _SIDEBAR_ROLES else len(_SIDEBAR_ROLES)
     return rank, locale.strxfrm(folder_label(folder).casefold())
+
+
+def can_hide_folder(folder: Folder) -> bool:
+    """Whether the user may hide this folder from the sidebar.
+
+    The inbox is where a new window opens, what the unified inbox and the tray
+    count, and where the watcher listens, so hiding it would leave the sidebar
+    with no sensible place to land.
+    """
+    return folder_role(folder) is not FolderRole.INBOX
+
+
+def is_hidden_with_parents(folder: Folder, by_id: Mapping[int, Folder]) -> bool:
+    """Whether the sidebar leaves this folder out: hidden itself or by a parent.
+
+    ``by_id`` indexes the account's folders so the parent chain can be walked.
+    The walk is guarded against parent_id cycles: the tree comes from the
+    server, and a bad delimiter shouldn't hang a sidebar reload.
+    """
+    seen: set[int] = set()
+    current: Folder | None = folder
+    while current is not None and current.id not in seen:
+        if current.is_hidden:
+            return True
+        seen.add(current.id)
+        parent_id = current.parent_id
+        current = by_id.get(parent_id) if parent_id is not None else None
+    return False
+
+
+def visible_folders(folders: Iterable[Folder]) -> list[Folder]:
+    """The folders to put in the sidebar, in the order they were given.
+
+    Hiding a folder hides everything nested under it rather than promoting its
+    children: a promoted child would show only its leaf name, without the
+    parent that tells it apart from another folder of the same name.
+    """
+    by_id = {folder.id: folder for folder in folders}
+    return [folder for folder in folders if not is_hidden_with_parents(folder, by_id)]
+
+
+def folder_path(folder: Folder, by_id: Mapping[int, Folder]) -> str:
+    """A folder's full display path, such as "Archive/2023".
+
+    The sidebar shows only the leaf name of a nested folder, which is why the
+    folder list needs the whole chain to tell two folders of the same name
+    apart.
+    """
+    labels = [folder_label(folder)]
+    seen = {folder.id}
+    parent = by_id.get(folder.parent_id) if folder.parent_id is not None else None
+    while parent is not None and parent.id not in seen:
+        labels.append(folder_label(parent))
+        seen.add(parent.id)
+        parent = by_id.get(parent.parent_id) if parent.parent_id is not None else None
+    delimiter = folder.delimiter or "/"
+    return delimiter.join(reversed(labels))
 
 
 def is_outgoing(folder: Folder) -> bool:

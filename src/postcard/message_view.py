@@ -84,10 +84,12 @@ class _BodyView(WebKit.WebView):
     """A WebView exactly as tall as the body it last measured.
 
     WebKit's own natural height is its scroll height, which never drops below
-    the current viewport. Every load starts at 1px for the same reason: a body
+    the current viewport. A body is therefore measured once at 1px -- a body
     may size itself to the viewport (`min-height: 100vh`), and measured at its
     old height it could never shrink. 1px, not 0: a view laid out at zero
-    height never paints, even once it grows.
+    height never paints, even once it grows. A body that has already been
+    measured keeps that height while it reloads, so re-measuring never blanks
+    it (see `MessageView._load_body`).
     """
 
     __gtype_name__ = "PostcardBodyView"
@@ -95,7 +97,10 @@ class _BodyView(WebKit.WebView):
     def __init__(self, on_width_changed: Callable[[int], None]) -> None:
         super().__init__(related_view=_ensure_anchor())
         self.body_height = 1
-        self._width = 0
+        self.has_measured = False
+        # Unknown until GTK allocates the view, and the first allocation is the
+        # first width a body can be laid out at (see `MessageView._show_html`).
+        self._width = -1
         self._on_width_changed = on_width_changed
 
     def do_measure(
@@ -178,7 +183,9 @@ class MessageView(Gtk.Box):
         self._webview: _BodyView | None = None
         self._html: str | None = None
         self._dark_handler_id = 0
-        self._loaded_width = 0
+        # -1 until the body is loaded at a width GTK has allocated it (see
+        # `_show_html`); any other value is the width the load was made at.
+        self._loaded_width = -1
         self._reload_id = 0
 
         self.raw: bytes | None = None
@@ -341,7 +348,10 @@ class MessageView(Gtk.Box):
         # recolored body leaves its page color out.
         webview.set_background_color(Gdk.RGBA(red=0, green=0, blue=0, alpha=0))
         self._webview = webview
-        self._load_body()
+        # Appended unloaded: the first allocation reports the width the body
+        # can be laid out at, and that one load is the whole render. Loading
+        # here would be a load at width 0, followed by a second one a moment
+        # later that reset the body to 1px -- the flash on opening a message.
         self._body.append(webview)
         self._dark_handler_id = Adw.StyleManager.get_default().connect(
             "notify::dark", self._on_dark_changed
@@ -349,6 +359,12 @@ class MessageView(Gtk.Box):
 
     def _on_body_width_changed(self, width: int) -> None:
         if width == self._loaded_width:
+            return
+        # The first allocation is the first width this body can be laid out
+        # at. Load there directly: the debounce exists for reflowing the body
+        # as the pane is resized, not for the load that shows it.
+        if self._loaded_width < 0:
+            self._load_body()
             return
         if self._reload_id:
             GLib.source_remove(self._reload_id)
@@ -359,14 +375,20 @@ class MessageView(Gtk.Box):
         self._load_body()
         return GLib.SOURCE_REMOVE
 
-    # Load at 1px and measure once loaded (see `_BodyView`); a finished load is
-    # also the one point where WebKit is sure to have laid out the new width.
+    # A finished load is the one point where WebKit is sure to have laid out the
+    # width the body was loaded at, and so where it is measured (see
+    # `_BodyView`).
     def _load_body(self) -> None:
         if self._webview is None:
             return
         self._loaded_width = self._webview.get_width()
-        self._webview.body_height = 1
-        self._webview.queue_resize()
+        # The first load is measured at 1px, so a body sized to the viewport
+        # can still shrink. A body already measured keeps its height instead:
+        # blanking it to 1px is what made Show Images, a theme change and a
+        # resize flash, for as long as the new document took to load.
+        if not self._webview.has_measured:
+            self._webview.body_height = 1
+            self._webview.queue_resize()
         self._webview.load_html(self._sandboxed_html(), None)
 
     def _on_load_changed(
@@ -389,10 +411,15 @@ class MessageView(Gtk.Box):
                 exc_info=True,
             )
             height = FALLBACK_BODY_HEIGHT
+        webview.has_measured = True
         webview.body_height = height
         webview.queue_resize()
 
     def _on_dark_changed(self, _manager: Adw.StyleManager, _pspec: object) -> None:
+        # A body that has not been laid out yet picks the new scheme up when it
+        # loads; reloading it now would only be a load at width 0.
+        if self._webview is None or self._loaded_width < 0:
+            return
         self._load_body()
 
     def _sandboxed_html(self) -> str:

@@ -107,6 +107,17 @@ def _move_title(role: mail_sync.FolderRole, n: int) -> str:
     return ngettext("Deleted", "Deleted {n} conversations", n).format(n=n)
 
 
+# The role never goes into the message: FolderRole is a StrEnum, so
+# interpolating it would put a bare "archive" in the middle of a translated
+# sentence. One sentence per role instead.
+def _missing_folder_message(role: mail_sync.FolderRole) -> str:
+    if role is mail_sync.FolderRole.ARCHIVE:
+        return _("No archive folder for {account}.")
+    if role is mail_sync.FolderRole.INBOX:
+        return _("No inbox folder for {account}.")
+    return _("No trash folder for {account}.")
+
+
 # ponytail: quotes are flattened to text; inlining the original's real HTML
 # would need a sanitizer, since the composer runs with JavaScript enabled.
 def _original_text(parsed: ParsedMessage | None) -> str:
@@ -1105,9 +1116,7 @@ class PostcardMainWindow(Adw.ApplicationWindow):
                 dests[account.id] = dest
         if missing:
             self._toast(
-                _("No {role} folder for {account}.").format(
-                    role=role, account=", ".join(missing)
-                )
+                _missing_folder_message(role).format(account=", ".join(missing))
             )
         if not dests:
             return

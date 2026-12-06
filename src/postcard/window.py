@@ -36,6 +36,7 @@ from .core.models.folder import Folder
 from .core.net import errors, imap_session
 from .core.store.database import Database
 from .folder_row import FolderRow
+from .folders_dialog import PostcardFoldersDialog
 from .message_view import LoadCallback, MessageView
 from .online_accounts_dialog import PostcardOnlineAccountsDialog
 from .window_types import (
@@ -95,6 +96,21 @@ def _register(
     )
     action.connect("activate", handler)
     target.add_action(action)
+
+
+# What a keyboard user presses to open a row's context menu, on GNOME and the
+# desktops around it. Shift+F10 is the fallback for keyboards without Menu.
+def _is_context_menu_key(keyval: int, state: Gdk.ModifierType) -> bool:
+    if keyval == Gdk.KEY_Menu:
+        return True
+    return keyval == Gdk.KEY_F10 and bool(state & Gdk.ModifierType.SHIFT_MASK)
+
+
+# Long press is the touch route to a context menu. Mice and touchpads keep the
+# secondary button, so holding a click doesn't pop a menu at random.
+def _is_touch_press(gesture: Gtk.Gesture) -> bool:
+    device = gesture.get_device()
+    return device is not None and device.get_source() == Gdk.InputSource.TOUCHSCREEN
 
 
 # Takes the count late: _start_move only knows how many conversations it could
@@ -510,6 +526,15 @@ class PostcardMainWindow(Adw.ApplicationWindow):
         dialog.connect("closed", lambda *_: self.reload_accounts())
         dialog.present(self)
 
+    # Which folders the sidebar shows. The dialog writes each switch straight
+    # to the database; the signal is what redraws the sidebar.
+    def _on_manage_folders(self, *_args: object) -> None:
+        if not self._accounts:
+            return
+        dialog = PostcardFoldersDialog(self._db, self._account_label)
+        dialog.connect("folders-changed", lambda *_: self._reload_folders())
+        dialog.present(self)
+
     # Re-read accounts after they change (add/remove). _reload_folders picks a
     # new folder if the open one went with a deleted account.
     def reload_accounts(self) -> None:
@@ -703,9 +728,11 @@ class PostcardMainWindow(Adw.ApplicationWindow):
             ("add-account", self._on_add_account_clicked),
             ("online-accounts", self._on_online_accounts_clicked),
             ("manage-accounts", self._on_manage_accounts),
+            ("manage-folders", self._on_manage_folders),
         ):
             _register(self, name, handler)
         _register(self, "move", self._on_move, _MOVE_PARAM_TYPE)
+        _register(self, "hide-folder", self._on_hide_folder, "i")
 
         # Flag actions are Ctrl-modified so they don't fire while typing in search.
         app = self.get_application()
@@ -950,37 +977,111 @@ class PostcardMainWindow(Adw.ApplicationWindow):
         if not isinstance(conversation, Conversation):
             return
 
-        # Anchor the menu to the list rather than to the row, and take the
-        # click point while the row is still on screen: the store can be
-        # respliced under it (a sync landing, a failed flag change reverting),
-        # leaving the row widget unparented -- popping up over that aborts in C.
+        # Take the click point while the row is still on screen: the store can
+        # be respliced under it (a sync landing, a failed flag change
+        # reverting), leaving the row widget unparented -- popping up over that
+        # aborts in C.
         row_widget = gesture.get_widget()
         if row_widget is None:
             return
-        is_row_shown, point = row_widget.compute_point(
-            self.conversation_list, Graphene.Point().init(x, y)
-        )
-        if not is_row_shown:
+        point = self._menu_point(self.conversation_list, row_widget, x, y)
+        if point is None:
             return
 
-        if not self._selection.is_selected(position):
-            self._selection_update_in_progress = True
-            try:
-                self._selection.unselect_all()
-                self._selection.select_item(position, True)
-            finally:
-                self._selection_update_in_progress = False
-            self._update_reader()
+        self._select_only(position)
+        self._popup_menu(
+            self._conversation_menu(conversation), self.conversation_list, point
+        )
 
+    # Touch has no secondary button, so a long press opens the same menu, as
+    # other GNOME lists do.
+    def _on_row_long_pressed(
+        self, gesture: Gtk.GestureLongPress, x: float, y: float, item: Gtk.ListItem
+    ) -> None:
+        if not _is_touch_press(gesture):
+            return
+        position = item.get_position()
+        if position == Gtk.INVALID_LIST_POSITION:
+            return
+        conversation = self._conversation_store.get_item(position)
+        if not isinstance(conversation, Conversation):
+            return
+        row_widget = gesture.get_widget()
+        if row_widget is None:
+            return
+        point = self._menu_point(self.conversation_list, row_widget, x, y)
+        if point is None:
+            return
+        self._select_only(position)
+        self._popup_menu(
+            self._conversation_menu(conversation), self.conversation_list, point
+        )
+
+    # Shift+F10 / Menu for the keyboard: the same menu, anchored to the
+    # selected row instead of a pointer.
+    def _on_conversation_key_pressed(
+        self,
+        _controller: Gtk.EventControllerKey,
+        keyval: int,
+        _keycode: int,
+        state: Gdk.ModifierType,
+    ) -> bool:
+        if not _is_context_menu_key(keyval, state):
+            return False
+        # Any selection works: the menu acts on all of it, so it anchors to the
+        # first selected row and lets the rest follow the same actions.
+        selected = self._selected_conversations()
+        conversation = selected[0] if selected else None
+        row = self._bound_rows.get(conversation) if conversation is not None else None
+        if conversation is None or row is None:
+            return False
+        point = self._menu_point(
+            self.conversation_list, row, 16.0, row.get_height() / 2
+        )
+        if point is None:
+            return False
+        self._popup_menu(
+            self._conversation_menu(conversation), self.conversation_list, point
+        )
+        return True
+
+    # The row's actions, tied to the actions this window exposes for them.
+    def _conversation_menu(self, conversation: Conversation) -> Gtk.PopoverMenu:
         popover = Gtk.PopoverMenu()
         popover.insert_action_group("context", self._context_actions())
-        popover.set_parent(self.conversation_list)
         popover.set_menu_model(self._context_menu(conversation))
+        return popover
+
+    # Make one row the only selected one, without re-entering the selection
+    # handler that would refresh the reader underneath the menu.
+    def _select_only(self, position: int) -> None:
+        if self._selection.is_selected(position):
+            return
+        self._selection_update_in_progress = True
+        try:
+            self._selection.unselect_all()
+            self._selection.select_item(position, True)
+        finally:
+            self._selection_update_in_progress = False
+        self._update_reader()
+
+    # A point in one of the lists, or None once the source row has been
+    # recycled off screen. Every context menu is anchored to the list rather
+    # than to the row, which is gone by the time the menu closes.
+    def _menu_point(
+        self, parent: Gtk.Widget, source: Gtk.Widget, x: float, y: float
+    ) -> Graphene.Point | None:
+        is_shown, point = source.compute_point(parent, Graphene.Point().init(x, y))
+        return point if is_shown else None
+
+    def _popup_menu(
+        self, popover: Gtk.PopoverMenu, parent: Gtk.Widget, point: Graphene.Point
+    ) -> None:
+        popover.set_parent(parent)
         popover.set_has_arrow(False)
         # GtkModelButton activates its action after closing the popover, so keep
         # the action hierarchy alive until activation has finished.
         popover.connect("closed", lambda p: GLib.idle_add(p.unparent))
-
         rect = Gdk.Rectangle()
         rect.x, rect.y, rect.width, rect.height = int(point.x), int(point.y), 1, 1
         popover.set_pointing_to(rect)
@@ -1427,6 +1528,11 @@ class PostcardMainWindow(Adw.ApplicationWindow):
         factory.connect("unbind", self._on_folder_row_unbind)
         self.folder_list.set_factory(factory)
 
+        # Shift+F10 / Menu opens the selected folder's menu, as in any list.
+        keys = Gtk.EventControllerKey()
+        keys.connect("key-pressed", self._on_folder_list_key_pressed)
+        self.folder_list.add_controller(keys)
+
     # setup: build one empty widget, reused for many folders as the list
     # scrolls. The expander draws the indent and the expand/collapse arrow.
     def _on_folder_row_setup(
@@ -1434,6 +1540,15 @@ class PostcardMainWindow(Adw.ApplicationWindow):
     ) -> None:
         expander = Gtk.TreeExpander()
         expander.set_child(FolderRow())
+        # The row's own click toggles an account open; the secondary button
+        # opens the folder's own menu instead, and a long press does the same
+        # on a touch screen.
+        click = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)
+        click.connect("pressed", self._on_folder_row_right_click, item)
+        expander.add_controller(click)
+        long_press = Gtk.GestureLongPress()
+        long_press.connect("pressed", self._on_folder_row_long_pressed, item)
+        expander.add_controller(long_press)
         item.set_child(expander)
 
     # bind: fill an existing widget from its item. Runs on every scroll, so it
@@ -1463,6 +1578,109 @@ class PostcardMainWindow(Adw.ApplicationWindow):
         assert isinstance(entry, Folder)
         self._folder_rows[entry.id] = row
         row.bind(entry, self._unread_badge(entry))
+
+    # The folder under the pointer gets a menu of its own: hiding is a local
+    # view choice, so it belongs beside the folder rather than only in a
+    # settings page. Same anchoring as the conversation rows.
+    def _on_folder_row_right_click(
+        self,
+        gesture: Gtk.GestureClick,
+        _n_press: int,
+        x: float,
+        y: float,
+        item: Gtk.ListItem,
+    ) -> None:
+        folder = self._folder_at(item)
+        row_widget = gesture.get_widget()
+        if folder is None or row_widget is None:
+            return
+        self._open_folder_menu(folder, row_widget, x, y)
+
+    def _on_folder_row_long_pressed(
+        self, gesture: Gtk.GestureLongPress, x: float, y: float, item: Gtk.ListItem
+    ) -> None:
+        if not _is_touch_press(gesture):
+            return
+        folder = self._folder_at(item)
+        row_widget = gesture.get_widget()
+        if folder is None or row_widget is None:
+            return
+        self._open_folder_menu(folder, row_widget, x, y)
+
+    # Shift+F10 / Menu for the keyboard, anchored to the selected row.
+    def _on_folder_list_key_pressed(
+        self,
+        _controller: Gtk.EventControllerKey,
+        keyval: int,
+        _keycode: int,
+        state: Gdk.ModifierType,
+    ) -> bool:
+        if not _is_context_menu_key(keyval, state):
+            return False
+        tree_row = self._folder_selection.get_selected_item()
+        if not isinstance(tree_row, Gtk.TreeListRow):
+            return False
+        folder = self._menu_folder(tree_row.get_item())
+        row = self._folder_rows.get(folder.id) if folder is not None else None
+        if folder is None or row is None:
+            return False
+        return self._open_folder_menu(folder, row, 16.0, row.get_height() / 2)
+
+    # The folder a list item stands for, when it has a menu to offer.
+    def _folder_at(self, item: Gtk.ListItem) -> Folder | None:
+        position = item.get_position()
+        if position == Gtk.INVALID_LIST_POSITION:
+            return None
+        tree_row = self._folder_tree_model.get_item(position)
+        if not isinstance(tree_row, Gtk.TreeListRow):
+            return None
+        return self._menu_folder(tree_row.get_item())
+
+    # Account headings offer no menu, and neither do the rows that aren't
+    # database folders: the synthetic All Inboxes row, the Inbox and the
+    # Outbox. Their "Hide Folder" target would be missing or refused, so the
+    # item would look enabled and do nothing.
+    def _menu_folder(self, entry: object) -> Folder | None:
+        if not isinstance(entry, Folder):
+            return None
+        if entry.id == ALL_INBOXES_ID or not mail_sync.can_hide_folder(entry):
+            return None
+        return entry
+
+    def _open_folder_menu(
+        self, folder: Folder, source: Gtk.Widget, x: float, y: float
+    ) -> bool:
+        point = self._menu_point(self.folder_list, source, x, y)
+        if point is None:
+            return False
+        menu = Gio.Menu()
+        hide_item = Gio.MenuItem.new(_("Hide Folder"), None)
+        hide_item.set_action_and_target_value(
+            "win.hide-folder", GLib.Variant.new_int32(folder.id)
+        )
+        menu.append_item(hide_item)
+        menu.append(_("Manage Folders"), "win.manage-folders")
+        self._popup_menu(Gtk.PopoverMenu.new_from_model(menu), self.folder_list, point)
+        return True
+
+    # Hiding from the row's menu only touches the sidebar, so a toast that
+    # offers to put it back is the whole confirmation.
+    def _on_hide_folder(self, _action: Gio.SimpleAction, param: GLib.Variant) -> None:
+        folder = self._folders_by_id.get(param.get_int32())
+        if folder is None or not mail_sync.can_hide_folder(folder):
+            return
+        self._db.set_folder_hidden(folder.id, True)
+        self._reload_folders()
+        toast = Adw.Toast(
+            title=_("{folder} hidden").format(folder=mail_sync.folder_label(folder)),
+            button_label=_("Undo"),
+        )
+        toast.connect("button-clicked", self._on_show_folder, folder.id)
+        self.toast_overlay.add_toast(toast)
+
+    def _on_show_folder(self, _toast: Adw.Toast, folder_id: int) -> None:
+        self._db.set_folder_hidden(folder_id, False)
+        self._reload_folders()
 
     def _account_label(self, account: Account) -> str:
         if not self._settings.get_boolean(SETTING_ACCOUNT_DISPLAY_NAME):
@@ -1614,11 +1832,15 @@ class PostcardMainWindow(Adw.ApplicationWindow):
             )
         ]
         self._folders_by_id = {folder.id: folder for folder in folders}
+        # A hidden folder is still synced and addressable; it only leaves the
+        # tree. _folders_by_id keeps every folder so mail can still be moved
+        # into one, and showing it again needs no re-sync.
+        visible = mail_sync.visible_folders(folders)
         # Two kinds of branch: top-level folders hang off their account, the
         # rest off their parent folder.
         self._account_roots = {}
         self._folder_children = {}
-        for folder in folders:
+        for folder in visible:
             if folder.parent_id is None:
                 self._account_roots.setdefault(folder.account_id, []).append(folder)
             else:
@@ -1626,7 +1848,7 @@ class PostcardMainWindow(Adw.ApplicationWindow):
 
         shape = (
             [account.id for account in accounts],
-            [(folder.id, folder.parent_id) for folder in folders],
+            [(folder.id, folder.parent_id) for folder in visible],
         )
         if shape != self._folder_shape:
             self._folder_shape = shape
@@ -1645,18 +1867,23 @@ class PostcardMainWindow(Adw.ApplicationWindow):
             for folder_id in set(cache) - live_ids:
                 del cache[folder_id]
 
-        # Nothing is selected on a first run, or after the open folder was
-        # pruned along with its account. An account row can't stand in: it is
-        # only a heading, so the list would sit empty with no way back. All
-        # Inboxes is in live_ids because it is not a database row -- it leaves
-        # the sidebar in _rebuild_folder_tree instead, with the second account.
-        if self._current_folder is not None and self._current_folder.id not in live_ids:
+        # Nothing is selected on a first run, after the open folder was pruned
+        # along with its account, or after it was hidden. An account row can't
+        # stand in: it is only a heading, so the list would sit empty with no
+        # way back. All Inboxes is in shown_ids because it is not a database
+        # row -- it leaves the sidebar in _rebuild_folder_tree instead, with
+        # the second account.
+        shown_ids = {folder.id for folder in visible} | {ALL_INBOXES_ID}
+        if (
+            self._current_folder is not None
+            and self._current_folder.id not in shown_ids
+        ):
             self._current_folder = None
         if self._current_folder is None:
             self._select_inbox_row()
 
         # All Inboxes rides along; _folder_rows only holds it while it is shown.
-        for folder in (*folders, self._all_inboxes_row):
+        for folder in (*visible, self._all_inboxes_row):
             row = self._folder_rows.get(folder.id)
             if row is not None:
                 row.bind(folder, self._unread_badge(folder))
@@ -1847,6 +2074,11 @@ class PostcardMainWindow(Adw.ApplicationWindow):
         self.conversation_list.set_model(self._selection)
         self.conversation_list.set_factory(self._build_conversation_factory())
 
+        # Shift+F10 / Menu opens the selected row's menu, as in any list.
+        keys = Gtk.EventControllerKey()
+        keys.connect("key-pressed", self._on_conversation_key_pressed)
+        self.conversation_list.add_controller(keys)
+
     # Scrolling to the bottom pulls the next-older page for every folder on
     # screen that the last sync said has more to fetch, each at its own offset.
     def _on_list_edge_reached(
@@ -1878,12 +2110,16 @@ class PostcardMainWindow(Adw.ApplicationWindow):
 
         # setup: build one empty widget. Runs rarely (only when GTK needs a new
         # reusable row), so it's fine to allocate here. A right-click gesture
-        # opens the actions menu for that row.
+        # opens the actions menu for that row; a long press does the same for
+        # touch screens.
         def on_setup(_factory: Gtk.SignalListItemFactory, item: Gtk.ListItem) -> None:
             row = ConversationRow(self._avatars)
             gesture = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)
             gesture.connect("pressed", self._on_row_right_click, item)
             row.add_controller(gesture)
+            long_press = Gtk.GestureLongPress()
+            long_press.connect("pressed", self._on_row_long_pressed, item)
+            row.add_controller(long_press)
             item.set_child(row)
 
         # bind: fill an existing widget from its item. Runs often (every

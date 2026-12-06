@@ -39,6 +39,7 @@ class Folder(GObject.Object):
         role: str = "",
         label: str = "",
         uidvalidity: int | None = None,
+        is_hidden: bool = False,
     ) -> None:
         super().__init__()
         self.id: int = id
@@ -55,6 +56,9 @@ class Folder(GObject.Object):
         self.label: str = label
         # The IMAP UIDVALIDITY its cached UIDs belong to; None if not known.
         self.uidvalidity: int | None = uidvalidity
+        # Hidden by the user: still synced and stored, just left out of the
+        # sidebar, along with everything nested under it.
+        self.is_hidden: bool = is_hidden
 
     # Strip to the leaf name only when there is a parent row to indent under.
     @property

@@ -101,6 +101,10 @@ MIGRATIONS = [
     """,
     # NULL until the next sync reads it; see set_folder_uidvalidity.
     "ALTER TABLE folders ADD COLUMN uidvalidity INTEGER",
+    # Hidden by the user, not by the server: the folder and everything nested
+    # under it stay synced but leave the sidebar. Off by default, which is how
+    # every folder behaved before this.
+    "ALTER TABLE folders ADD COLUMN is_hidden INTEGER NOT NULL DEFAULT 0",
 ]
 
 
@@ -306,6 +310,7 @@ class Database:
             role=row["role"],
             label=row["label"],
             uidvalidity=row["uidvalidity"],
+            is_hidden=bool(row["is_hidden"]),
         )
 
     def folders_for_account(self, account_id: int) -> list[Folder]:
@@ -361,6 +366,18 @@ class Database:
         self._conn.execute(
             "UPDATE folders SET role = ?, label = ?, icon_name = ? WHERE id = ?",
             (role, label, icon_name, folder_id),
+        )
+        self._conn.commit()
+
+    def set_folder_hidden(self, folder_id: int, is_hidden: bool) -> None:
+        """Show or hide a folder in the sidebar; never touches its mail.
+
+        A hidden folder is still listed and synced, so unhiding it brings its
+        cached mail straight back rather than fetching it again.
+        """
+        self._conn.execute(
+            "UPDATE folders SET is_hidden = ? WHERE id = ?",
+            (int(is_hidden), folder_id),
         )
         self._conn.commit()
 

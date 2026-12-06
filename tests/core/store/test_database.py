@@ -5,6 +5,7 @@ import pytest
 from postcard.core.models.email import Email
 from postcard.core.models.message_header import MessageHeader
 from postcard.core.store.database import (
+    MIGRATIONS,
     Database,
     _arrival_key,
     _fts_query,
@@ -157,6 +158,57 @@ def test_prune_folders_keeps_what_the_server_still_lists(db, folder):
         "INBOX",
         "Sent",
     ]
+
+
+def test_a_folder_is_shown_by_default(db, folder):
+    assert db.folders_for_account(folder.account_id)[0].is_hidden is False
+
+
+def test_set_folder_hidden_keeps_the_folder_and_its_mail(db, folder):
+    incoming(db, folder.id, "1")
+
+    db.set_folder_hidden(folder.id, True)
+
+    (stored,) = db.folders_for_account(folder.account_id)
+    assert stored.is_hidden is True
+    # Hiding is a sidebar choice: an unhidden folder must not need a re-sync.
+    assert len(db.emails_in_folder(folder.id)) == 1
+
+    db.set_folder_hidden(folder.id, False)
+
+    assert db.folders_for_account(folder.account_id)[0].is_hidden is False
+
+
+def test_a_hidden_folder_keeps_its_state_across_a_sync(db, folder):
+    incoming(db, folder.id, "1")
+    db.set_folder_hidden(folder.id, True)
+
+    # What a sync does to the server's folder list: keep what it still lists,
+    # then re-read or re-create each folder it saw.
+    db.prune_folders(folder.account_id, {folder.name, "Outbox"})
+    again = db.get_or_create_folder(folder.account_id, folder.name)
+
+    assert again.id == folder.id
+    assert again.is_hidden is True
+    assert len(db.emails_in_folder(folder.id)) == 1
+
+
+def test_the_visibility_column_is_added_to_an_existing_database(tmp_path):
+    # Simulate a database from before this feature: the column gone and the
+    # version one migration behind.
+    path = str(tmp_path / "old.db")
+    db = Database(path)
+    account = db.save_account("a@x", "A", "imap.x", 993, "smtp.x", 587)
+    db.get_or_create_folder(account.id, "INBOX")
+    db._conn.execute("ALTER TABLE folders DROP COLUMN is_hidden")
+    db._conn.execute(f"PRAGMA user_version = {len(MIGRATIONS) - 1}")
+    db.close()
+
+    reopened = Database(path)
+    try:
+        assert reopened.folders_for_account(account.id)[0].is_hidden is False
+    finally:
+        reopened.close()
 
 
 # --- emails -----------------------------------------------------------------

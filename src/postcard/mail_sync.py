@@ -5,7 +5,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
-from collections.abc import Callable, Iterable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import date, datetime
@@ -787,6 +787,104 @@ def sidebar_key(folder: Folder) -> tuple[int, str]:
     role = folder_role(folder)
     rank = _SIDEBAR_ROLES.index(role) if role in _SIDEBAR_ROLES else len(_SIDEBAR_ROLES)
     return rank, locale.strxfrm(folder_label(folder).casefold())
+
+
+def can_hide_folder(folder: Folder) -> bool:
+    """Whether the user may hide this folder from the sidebar.
+
+    The inbox is where a new window opens, what the unified inbox and the tray
+    count, and where the watcher listens, so hiding it would leave the sidebar
+    with no sensible place to land. The Outbox is local-only and the one place
+    a message stuck behind a failed send shows up, so it has to stay visible.
+    """
+    return folder.name != OUTBOX_FOLDER and folder_role(folder) is not FolderRole.INBOX
+
+
+def is_hidden_with_parents(folder: Folder, by_id: Mapping[int, Folder]) -> bool:
+    """Whether the sidebar leaves this folder out: hidden itself or by a parent.
+
+    ``by_id`` indexes the account's folders so the parent chain can be walked.
+    The walk is guarded against parent_id cycles: the tree comes from the
+    server, and a bad delimiter shouldn't hang a sidebar reload.
+    """
+    seen: set[int] = set()
+    current: Folder | None = folder
+    while current is not None and current.id not in seen:
+        if current.is_hidden:
+            return True
+        seen.add(current.id)
+        parent_id = current.parent_id
+        current = by_id.get(parent_id) if parent_id is not None else None
+    return False
+
+
+def _has_hidden_ancestor(folder: Folder, by_id: Mapping[int, Folder]) -> bool:
+    """Whether one of this folder's parents is hidden, ignoring its own flag."""
+    parent_id = folder.parent_id
+    parent = by_id.get(parent_id) if parent_id is not None else None
+    return parent is not None and is_hidden_with_parents(parent, by_id)
+
+
+def visible_folders(folders: Iterable[Folder]) -> list[Folder]:
+    """The folders to put in the sidebar, in the order they were given.
+
+    Hiding a folder hides everything nested under it rather than promoting its
+    children: a promoted child would show only its leaf name, without the
+    parent that tells it apart from another folder of the same name.
+    """
+    # Materialised: the iterable is walked twice, and a generator would be
+    # empty by the time the comprehension runs.
+    folders = list(folders)
+    by_id = {folder.id: folder for folder in folders}
+    return [
+        folder
+        for folder in folders
+        # The Inbox and the Outbox ignore their own flag -- a folder that can't
+        # be shown again must not be able to disappear. A hidden parent still
+        # takes them with it, or they would be counted as visible yet have no
+        # branch to hang from.
+        if (not can_hide_folder(folder) and not _has_hidden_ancestor(folder, by_id))
+        or not is_hidden_with_parents(folder, by_id)
+    ]
+
+
+def _ancestor_chain(folder: Folder, by_id: Mapping[int, Folder]) -> list[Folder]:
+    """A folder's parents, nearest first. Guarded against parent_id cycles."""
+    chain: list[Folder] = []
+    seen = {folder.id}
+    parent = by_id.get(folder.parent_id) if folder.parent_id is not None else None
+    while parent is not None and parent.id not in seen:
+        chain.append(parent)
+        seen.add(parent.id)
+        parent = by_id.get(parent.parent_id) if parent.parent_id is not None else None
+    return chain
+
+
+def folder_path(folder: Folder, by_id: Mapping[int, Folder]) -> str:
+    """A folder's full display path, such as "Archive/2023".
+
+    The sidebar shows only the leaf name of a nested folder, which is why the
+    folder list needs the whole chain to tell two folders of the same name
+    apart.
+    """
+    chain = [folder, *_ancestor_chain(folder, by_id)]
+    delimiter = folder.delimiter or "/"
+    return delimiter.join(folder_label(item) for item in reversed(chain))
+
+
+def folder_root(folder: Folder, by_id: Mapping[int, Folder]) -> Folder:
+    """The topmost folder above this one, or the folder itself.
+
+    A flat list sorts a nested subtree by its root, so the whole Archive branch
+    stays together under Archive's place in the sidebar order.
+    """
+    chain = _ancestor_chain(folder, by_id)
+    return chain[-1] if chain else folder
+
+
+def folder_depth(folder: Folder, by_id: Mapping[int, Folder]) -> int:
+    """How many folders sit above this one."""
+    return len(_ancestor_chain(folder, by_id))
 
 
 def is_outgoing(folder: Folder) -> bool:

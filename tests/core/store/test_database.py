@@ -250,6 +250,54 @@ def test_mail_saved_without_a_sender_address_reads_back_as_empty(db, folder):
     assert mail.sender_address == ""
 
 
+def test_showing_images_is_remembered_for_that_message(db, folder):
+    incoming(db, folder.id, "1", message_id="<a@x>")
+    assert db.is_message_images_allowed(folder.account_id, "<a@x>") is False
+
+    db.set_message_images_allowed(folder.account_id, "<a@x>")
+
+    assert db.is_message_images_allowed(folder.account_id, "<a@x>") is True
+
+
+def test_the_image_choice_covers_the_same_mail_in_another_folder(db, folder):
+    # Gmail stores the same message again under All Mail; one click on either
+    # copy has to cover both, or the banner reappears for the other one.
+    other = db.get_or_create_folder(folder.account_id, "Archive")
+    incoming(db, folder.id, "1", message_id="<a@x>")
+    incoming(db, other.id, "1", message_id="<a@x>")
+
+    db.set_message_images_allowed(folder.account_id, "<a@x>")
+
+    assert len(db.emails_in_folder(other.id)) == 1
+    assert db.is_message_images_allowed(folder.account_id, "<a@x>") is True
+
+
+def test_another_account_does_not_inherit_the_image_choice(db, folder):
+    # A Message-ID is public (archives publish them), so consent must not
+    # travel to a different account's mail carrying the same one.
+    incoming(db, folder.id, "1", message_id="<a@x>")
+    db.set_message_images_allowed(folder.account_id, "<a@x>")
+    other = db.save_account("b@x", "B", "imap.x", 993, "smtp.x", 587)
+
+    assert db.is_message_images_allowed(other.id, "<a@x>") is False
+
+
+def test_deleting_an_account_forgets_its_image_choices(db, folder):
+    incoming(db, folder.id, "1", message_id="<a@x>")
+    db.set_message_images_allowed(folder.account_id, "<a@x>")
+
+    db.delete_account(folder.account_id)
+
+    assert db.is_message_images_allowed(folder.account_id, "<a@x>") is False
+
+
+def test_a_message_with_no_id_remembers_nothing(db, folder):
+    # Nothing to key the choice on; the view shows the images, the next open asks.
+    incoming(db, folder.id, "1", message_id="")
+    db.set_message_images_allowed(folder.account_id, "")
+    assert db.is_message_images_allowed(folder.account_id, "") is False
+
+
 def test_the_same_uid_in_another_folder_is_a_different_message(db, folder):
     other = db.get_or_create_folder(folder.account_id, "Archive")
     assert incoming(db, folder.id, "1") is True

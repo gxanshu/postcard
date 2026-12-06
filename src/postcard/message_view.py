@@ -48,15 +48,49 @@ RELOAD_DELAY_MS = 100
 # process with untrusted mail HTML.
 _anchor: WebKit.WebView | None = None
 
+# Bytes of the images a parsed body shows in place, keyed by the URL the body
+# points at. A data: URI would repeat each image at every reference and cost a
+# third more bytes; this serves an attachment the reader already holds.
+_inlined_images: dict[str, Attachment] = {}
+_scheme_registered = False
+
+
+def _serve_inline_image(request: WebKit.URISchemeRequest) -> None:
+    attachment = _inlined_images.get(request.get_uri())
+    if attachment is None:
+        # A released view's body can still ask while its page is torn down.
+        logger.debug("no inline image for %s", request.get_uri())
+        request.finish_error(
+            GLib.Error.new_literal(
+                Gio.io_error_quark(),
+                "no such inline image",
+                int(Gio.IOErrorEnum.NOT_FOUND),
+            )
+        )
+        return
+    request.finish(
+        Gio.MemoryInputStream.new_from_bytes(GLib.Bytes.new(attachment.content)),
+        len(attachment.content),
+        attachment.mime_type,
+    )
+
 
 def _ensure_anchor() -> WebKit.WebView:
-    global _anchor
+    global _anchor, _scheme_registered
     if _anchor is not None:
         return _anchor
 
+    context = WebKit.WebContext.get_default()
     # A mail body is rendered once and never navigated back to, so it needs
     # none of the caches WEB_BROWSER (the default) keeps.
-    WebKit.WebContext.get_default().set_cache_model(WebKit.CacheModel.DOCUMENT_VIEWER)
+    context.set_cache_model(WebKit.CacheModel.DOCUMENT_VIEWER)
+    # The scheme has to exist before a web process starts, which the anchor's
+    # own load below is what does.
+    if not _scheme_registered:
+        context.register_uri_scheme(
+            message_parser.INLINE_IMAGE_SCHEME, _serve_inline_image
+        )
+        _scheme_registered = True
     _anchor = WebKit.WebView()
     # The process starts on the first load, not on construction, so without
     # this the anchor holds nothing and dies with the last message view.
@@ -154,6 +188,7 @@ class MessageView(Gtk.Box):
         on_load: Callable[[Email, LoadCallback], None],
         on_save_attachment: Callable[[Attachment], None],
         on_open_attachment: Callable[[Attachment], None],
+        on_images_allowed: Callable[[Email], None],
         avatars: AvatarLoader,
         on_rendered: Callable[["MessageView"], None] | None = None,
         is_expanded: bool = False,
@@ -168,6 +203,7 @@ class MessageView(Gtk.Box):
         self._on_load = on_load
         self._on_save_attachment = on_save_attachment
         self._on_open_attachment = on_open_attachment
+        self._on_images_allowed = on_images_allowed
         self._on_rendered = on_rendered
         self._should_load_remote_images = should_load_remote_images
         self._is_12_hour_clock = is_12_hour_clock
@@ -180,6 +216,7 @@ class MessageView(Gtk.Box):
         self._dark_handler_id = 0
         self._loaded_width = 0
         self._reload_id = 0
+        self._inline_urls: set[str] = set()
 
         self.raw: bytes | None = None
         self.parsed: message_parser.ParsedMessage | None = None
@@ -263,11 +300,14 @@ class MessageView(Gtk.Box):
         self.parsed = message_parser.parse_message(
             raw, is_12_hour_clock=self._is_12_hour_clock
         )
+        # The body points at these; release() drops them again.
+        self._inline_urls = set(self.parsed.inline_images)
+        _inlined_images.update(self.parsed.inline_images)
 
         self._show_details(self.parsed)
 
         if self.parsed.html_body:
-            self._show_html(self.parsed.html_body)
+            self._show_html(self.parsed.html_body, self.parsed.has_remote_images)
         else:
             self._show_text(self.parsed.text_body or "")
         self._populate_attachments(self.parsed.attachments)
@@ -309,10 +349,11 @@ class MessageView(Gtk.Box):
         label = Gtk.Label(label=text, xalign=0, yalign=0, wrap=True, selectable=True)
         self._body.append(label)
 
-    def _show_html(self, html: str) -> None:
+    def _show_html(self, html: str, has_remote_images: bool) -> None:
         self._html = html
 
-        if not self._should_load_remote_images:
+        # Nothing to ask about when every image in the body travelled with it.
+        if not self._should_load_remote_images and has_remote_images:
             banner = Adw.Banner(
                 title=_("Remote images are blocked to protect your privacy."),
                 button_label=_("Show Images"),
@@ -320,7 +361,6 @@ class MessageView(Gtk.Box):
             )
             banner.connect("button-clicked", self._on_show_images_clicked)
             self._body.append(banner)
-            self._images_banner = banner
 
         webview = _BodyView(self._on_body_width_changed)
         webview.connect("decide-policy", self._on_decide_policy)
@@ -443,11 +483,14 @@ class MessageView(Gtk.Box):
         )
         return True
 
-    def _on_show_images_clicked(self, _banner: Adw.Banner) -> None:
+    def _on_show_images_clicked(self, banner: Adw.Banner) -> None:
         if self._webview is None or self._html is None:
             return
         self._should_load_remote_images = True
-        self._images_banner.set_revealed(False)
+        # Remembered for this message only: the global preference still asks
+        # before loading anyone else's tracking pixels.
+        self._on_images_allowed(self._email)
+        banner.set_revealed(False)
         self._load_body()
 
     def _populate_attachments(self, attachments: list[Attachment]) -> None:
@@ -509,6 +552,9 @@ class MessageView(Gtk.Box):
         memory until the cyclic collector came round.
         """
         self._is_released = True
+        for url in self._inline_urls:
+            _inlined_images.pop(url, None)
+        self._inline_urls.clear()
         if self._reload_id:
             GLib.source_remove(self._reload_id)
             self._reload_id = 0

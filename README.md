@@ -1,3 +1,7 @@
+> When I started working on this project, there wasn't really a native email client for GNOME. Today, however, the landscape has changed, and there are plenty of better alternatives available. I feel there's no longer much of a reason for me to continue maintaining this app.
+> 
+> Although the project was vibe-coded, every decision behind it was thoughtfully crafted. The code is right here, ready for anyone who wants to fork it, continue its development, or simply explore GNOME app development.
+
 <div align="center">
 <img src="data/icons/hicolor/128x128/apps/in.gxanshu.postcard.png" width="96" alt="Postcard icon">
 
